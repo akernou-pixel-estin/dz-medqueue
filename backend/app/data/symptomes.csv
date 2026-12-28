@@ -1,0 +1,193 @@
+code;motif;points;danger;signe;fr;en;ar
+DOULEUR_POITRINE;CONSULTATION;90;oui;POITRINE;Douleur forte à la poitrine;Severe chest pain;ألم شديد في الصدر
+ETOUFFEMENT;CONSULTATION;90;oui;RESPIRATION;Je n'arrive plus à respirer;I cannot breathe;لا أستطيع التنفس
+EVANOUISSEMENT;CONSULTATION;90;oui;CONNAISSANCE;Perte de connaissance;Loss of consciousness;فقدان الوعي
+PARALYSIE_SOUDAINE;CONSULTATION;95;oui;PARALYSIE;Bras, jambe ou visage paralysé d'un coup;Sudden paralysis of arm, leg or face;شلل مفاجئ في الذراع أو الساق أو الوجه
+SAIGNEMENT_FORT;CONSULTATION;90;oui;HEMORRAGIE;Saignement qui ne s'arrête pas;Bleeding that will not stop;نزيف لا يتوقف
+CONVULSION;CONSULTATION;90;oui;CONNAISSANCE;Crise de convulsions;Seizure;نوبة تشنج
+IDEES_NOIRES;CONSULTATION;95;oui;DETRESSE;Idées de me faire du mal;Thoughts of harming myself;أفكار لإيذاء نفسي
+PERTE_VUE;CONSULTATION;85;oui;;Perte de la vue soudaine;Sudden loss of sight;فقدان مفاجئ للبصر
+GONFLEMENT_GORGE;CONSULTATION;88;oui;RESPIRATION;Gorge ou langue qui gonfle;Swelling throat or tongue;انتفاخ الحلق أو اللسان
+BEBE_BOUGE_MOINS;CONSULTATION;82;oui;;Enceinte, le bébé bouge moins;Pregnant, baby moving less;حامل والجنين يتحرك أقل
+SAIGNEMENT_GROSSESSE;CONSULTATION;85;oui;HEMORRAGIE;Enceinte avec saignement;Pregnant and bleeding;حامل مع نزيف
+JAMBE_FROIDE;CONSULTATION;85;oui;;Jambe froide, pâle et très douloureuse;Cold, pale, very painful leg;ساق باردة وشاحبة ومؤلمة جدا
+DOULEUR_TESTICULE;CONSULTATION;82;oui;;Douleur soudaine d'un testicule;Sudden testicle pain;ألم مفاجئ في الخصية
+FIEVRE;CONSULTATION;36;non;FIEVRE;Fièvre;Fever;حمى
+FIEVRE_NOURRISSON;CONSULTATION;62;non;FIEVRE;Fièvre chez un bébé de moins de 3 mois;Fever in a baby under 3 months;حمى عند رضيع أقل من 3 أشهر
+TOUX;CONSULTATION;16;non;TOUX;Toux;Cough;سعال
+TOUX_SANG;CONSULTATION;68;non;SAIGNEMENT;Toux avec du sang;Coughing up blood;سعال مع دم
+GORGE;CONSULTATION;18;non;DOULEUR;Mal de gorge;Sore throat;ألم في الحلق
+RHUME;CONSULTATION;10;non;RHUME;Rhume, nez bouché;Cold, blocked nose;زكام وانسداد الأنف
+FATIGUE;CONSULTATION;14;non;FATIGUE;Grande fatigue;Severe tiredness;تعب شديد
+AMAIGRISSEMENT;CONSULTATION;38;non;;Je maigris sans raison;Losing weight for no reason;نقص الوزن بدون سبب
+PRISE_POIDS;CONSULTATION;12;non;;Prise de poids;Weight gain;زيادة الوزن
+MAL_TETE;CONSULTATION;24;non;DOULEUR;Mal de tête;Headache;صداع
+MAL_TETE_BRUTAL;CONSULTATION;78;non;DOULEUR;Mal de tête brutal, le pire de ma vie;Sudden headache, worst of my life;صداع مفاجئ وشديد جدا
+VERTIGES;CONSULTATION;32;non;VERTIGE;Vertiges;Dizziness;دوخة
+MAL_VENTRE;CONSULTATION;28;non;DOULEUR;Mal au ventre;Stomach ache;ألم في البطن
+VENTRE_DUR;CONSULTATION;66;non;DOULEUR;Ventre dur et très douloureux;Hard, very painful belly;بطن صلب ومؤلم جدا
+VOMISSEMENTS;CONSULTATION;32;non;VOMISSEMENTS;Vomissements;Vomiting;قيء
+DIARRHEE;CONSULTATION;28;non;VOMISSEMENTS;Diarrhée;Diarrhoea;إسهال
+CONSTIPATION;CONSULTATION;14;non;;Constipation;Constipation;إمساك
+BRULURE_ESTOMAC;CONSULTATION;18;non;;Brûlures d'estomac;Heartburn;حرقة في المعدة
+SANG_SELLES;CONSULTATION;55;non;SAIGNEMENT;Sang dans les selles;Blood in stools;دم في البراز
+PEAU_JAUNE;CONSULTATION;55;non;;Peau ou yeux jaunes;Yellow skin or eyes;اصفرار الجلد أو العينين
+MAL_DOS;CONSULTATION;20;non;DOULEUR;Mal de dos;Back pain;ألم في الظهر
+TENSION_HAUTE;CONSULTATION;40;non;;Tension trop haute mesurée;High blood pressure reading;ارتفاع ضغط الدم
+ORDONNANCE;CONSULTATION;5;non;SUIVI;Renouveler une ordonnance;Renew a prescription;تجديد وصفة طبية
+CERTIFICAT;CONSULTATION;5;non;SUIVI;Certificat médical;Medical certificate;شهادة طبية
+VACCIN;CONSULTATION;5;non;SUIVI;Vaccin;Vaccine;لقاح
+BILAN_GENERAL;CONSULTATION;6;non;SUIVI;Faire un bilan de santé;General check-up;فحص عام
+EXAMEN_PRESCRIT;CONSULTATION;8;non;SUIVI;Examen demandé par mon médecin;Test requested by my doctor;فحص طلبه طبيبي
+AVIS;CONSULTATION;8;non;SUIVI;Demander un avis;Ask for an opinion;طلب رأي طبي
+SERREMENT;CONSULTATION;64;non;POITRINE;Poitrine serrée à l'effort;Tight chest on effort;ضيق في الصدر عند المجهود
+PALPITATIONS;CONSULTATION;45;non;PALPITATIONS;Cœur qui bat vite ou mal;Fast or irregular heartbeat;خفقان القلب
+ESSOUFFLEMENT;CONSULTATION;50;non;RESPIRATION;Essoufflé au moindre effort;Short of breath on mild effort;ضيق تنفس عند أقل مجهود
+SIFFLEMENT;CONSULTATION;48;non;RESPIRATION;Respiration qui siffle;Wheezing;صفير عند التنفس
+JAMBES_GONFLEES;CONSULTATION;36;non;GONFLEMENT;Jambes gonflées;Swollen legs;تورم الساقين
+MOLLET_DOULOUREUX;CONSULTATION;62;non;GONFLEMENT;Un mollet gonflé et douloureux;One swollen, painful calf;تورم وألم في ربلة ساق واحدة
+VARICES;CONSULTATION;12;non;;Varices, jambes lourdes;Varicose veins, heavy legs;دوالي وثقل الساقين
+DOULEUR_MARCHE;CONSULTATION;34;non;DOULEUR;Douleur aux jambes en marchant;Leg pain when walking;ألم في الساقين عند المشي
+PLAIE_JAMBE;CONSULTATION;40;non;INFECTION;Plaie qui ne guérit pas;Wound that will not heal;جرح لا يلتئم
+PLEURS;CONSULTATION;34;non;;Bébé qui pleure sans arrêt;Baby crying non-stop;رضيع يبكي باستمرار
+MANGE_PEU;CONSULTATION;46;non;;L'enfant ne mange ou ne boit plus;Child not eating or drinking;الطفل لا يأكل أو لا يشرب
+ENFANT_MOU;CONSULTATION;86;oui;CONNAISSANCE;Enfant très mou, difficile à réveiller;Child very limp, hard to wake;طفل مرتخ وصعب الإيقاظ
+OREILLE;CONSULTATION;28;non;DOULEUR;Mal à l'oreille;Earache;ألم في الأذن
+BOUTONS;CONSULTATION;16;non;ERUPTION;Boutons, plaques;Rash, spots;بثور وبقع
+CROISSANCE;CONSULTATION;12;non;;Poids ou taille qui m'inquiète;Worried about weight or height;قلق بشأن الوزن أو الطول
+JAUNISSE_BEBE;CONSULTATION;58;non;;Bébé jaune;Yellow baby;رضيع مصفر
+SUIVI_GROSSESSE;CONSULTATION;10;non;SUIVI;Suivi de grossesse;Pregnancy follow-up;متابعة الحمل
+CONTRACTIONS;CONSULTATION;70;non;DOULEUR;Contractions;Contractions;تقلصات
+REGLES_ABONDANTES;CONSULTATION;40;non;SAIGNEMENT;Règles très abondantes;Very heavy periods;دورة شهرية غزيرة جدا
+REGLES_DOULOUREUSES;CONSULTATION;24;non;DOULEUR;Règles douloureuses;Painful periods;دورة شهرية مؤلمة
+RETARD_REGLES;CONSULTATION;18;non;;Retard de règles;Late period;تأخر الدورة الشهرية
+PERTES;CONSULTATION;22;non;INFECTION;Pertes ou démangeaisons;Discharge or itching;إفرازات أو حكة
+CONTRACEPTION;CONSULTATION;6;non;SUIVI;Contraception;Contraception;وسائل منع الحمل
+BOULE_SEIN;CONSULTATION;42;non;;Boule dans un sein;Lump in a breast;كتلة في الثدي
+DESIR_ENFANT;CONSULTATION;10;non;;Difficulté à avoir un enfant;Difficulty conceiving;صعوبة في الإنجاب
+SOIF;CONSULTATION;40;non;;Soif et urines très fréquentes;Thirst and frequent urination;عطش وتبول كثير
+GLYCEMIE;CONSULTATION;50;non;;Glycémie très haute ou très basse;Very high or low blood sugar;ارتفاع أو انخفاض كبير في السكر
+MALAISE_SUCRE;CONSULTATION;58;non;VERTIGE;Malaise, sueurs, tremblements;Faintness, sweats, shaking;وعكة وتعرق ورعشة
+BOULE_COU;CONSULTATION;36;non;GONFLEMENT;Boule dans le cou;Lump in the neck;كتلة في الرقبة
+BRULURE_URINE;CONSULTATION;30;non;INFECTION;Brûlures en urinant;Burning when urinating;حرقة عند التبول
+SANG_URINE;CONSULTATION;50;non;SAIGNEMENT;Sang dans les urines;Blood in urine;دم في البول
+BLOCAGE_URINE;CONSULTATION;78;non;;Je n'arrive plus à uriner;Unable to urinate;عدم القدرة على التبول
+COLIQUE;CONSULTATION;58;non;DOULEUR;Douleur forte dans le côté du dos;Severe pain in the side of the back;ألم شديد في جانب الظهر
+URINE_NUIT;CONSULTATION;14;non;;Je me lève la nuit pour uriner;Getting up at night to urinate;الاستيقاظ ليلا للتبول
+BLEUS;CONSULTATION;44;non;SAIGNEMENT;Bleus ou saignements faciles;Easy bruising or bleeding;كدمات أو نزيف سهل
+GANGLIONS;CONSULTATION;38;non;GONFLEMENT;Ganglions gonflés;Swollen glands;تورم الغدد اللمفاوية
+FIEVRE_TRAITEMENT;CONSULTATION;78;non;FIEVRE;Fièvre pendant une chimiothérapie;Fever during chemotherapy;حمى أثناء العلاج الكيميائي
+DOULEUR_FORTE;CONSULTATION;50;non;DOULEUR;Douleur forte malgré les médicaments;Severe pain despite medicine;ألم شديد رغم الأدوية
+VUE_BAISSE;CONSULTATION;24;non;;Vue qui baisse;Sight getting worse;ضعف في البصر
+OEIL_ROUGE;CONSULTATION;34;non;INFECTION;Œil rouge et douloureux;Red, painful eye;عين حمراء ومؤلمة
+CORPS_OEIL;CONSULTATION;58;non;TRAUMATISME;Quelque chose dans l'œil;Something in the eye;جسم غريب في العين
+ECLAIRS;CONSULTATION;66;non;;Éclairs, voile ou taches noires;Flashes, veil or black spots;ومضات أو بقع سوداء
+LUNETTES;CONSULTATION;6;non;SUIVI;Lunettes ou lentilles;Glasses or contact lenses;نظارات أو عدسات
+OEIL_COLLE;CONSULTATION;22;non;INFECTION;Œil qui colle ou qui gratte;Sticky or itchy eye;عين ملتصقة أو تحك
+AUDITION;CONSULTATION;24;non;;J'entends moins bien;Hearing less well;ضعف في السمع
+SURDITE_BRUSQUE;CONSULTATION;66;non;;Oreille bouchée d'un coup, sans entendre;Sudden hearing loss;فقدان مفاجئ للسمع
+SAIGNEMENT_NEZ;CONSULTATION;38;non;SAIGNEMENT;Saignements de nez;Nosebleeds;نزيف الأنف
+SINUS;CONSULTATION;22;non;DOULEUR;Douleur au front, sinus;Forehead or sinus pain;ألم في الجبين والجيوب
+VOIX;CONSULTATION;24;non;;Voix cassée depuis longtemps;Hoarse voice for a long time;بحة في الصوت منذ مدة
+BOURDONNEMENT;CONSULTATION;18;non;;Bourdonnements d'oreille;Ringing in the ears;طنين الأذن
+RONFLEMENT;CONSULTATION;14;non;;Ronflements, mauvais sommeil;Snoring, poor sleep;شخير ونوم سيئ
+FOURMILLEMENTS;CONSULTATION;32;non;;Fourmillements, engourdissement;Tingling, numbness;تنميل وخدر
+FAIBLESSE;CONSULTATION;60;non;;Un bras ou une jambe plus faible;Weaker arm or leg;ضعف في ذراع أو ساق
+TREMBLEMENTS;CONSULTATION;26;non;;Tremblements;Tremors;رعشة
+MEMOIRE;CONSULTATION;24;non;;Pertes de mémoire;Memory loss;فقدان الذاكرة
+CRISE_PASSEE;CONSULTATION;58;non;;Crise d'épilepsie récente;Recent epileptic fit;نوبة صرع حديثة
+MIGRAINE;CONSULTATION;28;non;DOULEUR;Migraine;Migraine;الشقيقة
+TROUBLE_PAROLE;CONSULTATION;84;oui;PARALYSIE;Difficulté soudaine à parler;Sudden trouble speaking;صعوبة مفاجئة في الكلام
+TRISTESSE;CONSULTATION;32;non;;Tristesse, plus envie de rien;Sadness, no interest in anything;حزن وفقدان الرغبة
+ANGOISSE;CONSULTATION;32;non;;Angoisse, stress;Anxiety, stress;قلق وتوتر
+PANIQUE;CONSULTATION;46;non;;Crises de panique;Panic attacks;نوبات هلع
+INSOMNIE;CONSULTATION;20;non;;Je dors mal;Sleeping badly;أرق
+VOIX_ENTENDUES;CONSULTATION;64;non;;J'entends ou vois des choses étranges;Hearing or seeing strange things;سماع أو رؤية أشياء غريبة
+DEPENDANCE;CONSULTATION;34;non;;Tabac, alcool ou drogue;Tobacco, alcohol or drugs;تدخين أو كحول أو مخدرات
+ENFANT_AGITE;CONSULTATION;20;non;;Enfant agité, école difficile;Restless child, school trouble;طفل مضطرب وصعوبات مدرسية
+ENFANT_PARLE;CONSULTATION;20;non;;Retard de parole;Speech delay;تأخر الكلام
+CHUTE;CONSULTATION;44;non;TRAUMATISME;Chute ou choc;Fall or knock;سقوط أو صدمة
+FRACTURE;CONSULTATION;66;non;TRAUMATISME;Os peut-être cassé;Possible broken bone;كسر محتمل
+ENTORSE;CONSULTATION;36;non;TRAUMATISME;Entorse;Sprain;التواء
+GENOU;CONSULTATION;22;non;DOULEUR;Douleur au genou;Knee pain;ألم في الركبة
+EPAULE;CONSULTATION;22;non;DOULEUR;Douleur à l'épaule;Shoulder pain;ألم في الكتف
+SCIATIQUE;CONSULTATION;32;non;DOULEUR;Douleur du dos jusqu'à la jambe;Pain from the back to the leg;ألم من الظهر إلى الساق
+PLATRE;CONSULTATION;50;non;;Plâtre trop serré, doigts froids;Cast too tight, cold fingers;جبس ضيق وأصابع باردة
+ARTICULATIONS;CONSULTATION;24;non;DOULEUR;Articulations douloureuses;Painful joints;ألم المفاصل
+ARTICULATION_CHAUDE;CONSULTATION;54;non;INFECTION;Articulation chaude et gonflée;Hot, swollen joint;مفصل ساخن ومتورم
+RAIDEUR;CONSULTATION;20;non;;Raideur le matin;Morning stiffness;تيبس صباحي
+MOUVEMENT;CONSULTATION;18;non;;Difficulté à bouger ou marcher;Difficulty moving or walking;صعوبة في الحركة أو المشي
+SPORT;CONSULTATION;24;non;TRAUMATISME;Blessure de sport;Sports injury;إصابة رياضية
+DEMANGEAISONS;CONSULTATION;14;non;ERUPTION;Démangeaisons;Itching;حكة
+ACNE;CONSULTATION;8;non;ERUPTION;Acné;Acne;حب الشباب
+GRAIN_BEAUTE;CONSULTATION;36;non;;Grain de beauté qui change;Changing mole;شامة تتغير
+CHEVEUX;CONSULTATION;8;non;;Chute de cheveux;Hair loss;تساقط الشعر
+MYCOSE;CONSULTATION;12;non;ERUPTION;Mycose, ongles abîmés;Fungal infection, damaged nails;فطريات الجلد أو الأظافر
+BRULURE;CONSULTATION;44;non;BRULURE;Brûlure;Burn;حرق
+ABCES;CONSULTATION;48;non;INFECTION;Abcès, zone chaude avec du pus;Abscess, hot area with pus;خراج مع قيح
+PLAQUES_FIEVRE;CONSULTATION;70;non;ERUPTION;Plaques sur la peau avec fièvre;Rash with fever;طفح جلدي مع حمى
+ALLERGIE;CONSULTATION;32;non;ALLERGIE;Allergie;Allergy;حساسية
+ALLERGIE_MEDICAMENT;CONSULTATION;46;non;ALLERGIE;Réaction à un médicament;Reaction to a medicine;رد فعل على دواء
+HERNIE;CONSULTATION;28;non;GONFLEMENT;Hernie;Hernia;فتق
+HERNIE_BLOQUEE;CONSULTATION;80;non;;Hernie dure et douloureuse;Hard, painful hernia;فتق صلب ومؤلم
+BOULE_PEAU;CONSULTATION;22;non;GONFLEMENT;Boule sous la peau;Lump under the skin;كتلة تحت الجلد
+VESICULE;CONSULTATION;38;non;DOULEUR;Calculs de la vésicule;Gallstones;حصى المرارة
+HEMORROIDES;CONSULTATION;26;non;;Hémorroïdes;Haemorrhoids;بواسير
+AVANT_OPERATION;CONSULTATION;12;non;SUIVI;Préparer une opération;Prepare for surgery;التحضير لعملية
+CICATRICE;CONSULTATION;10;non;;Cicatrice;Scar;ندبة
+RAGE_DENT;CONSULTATION;48;non;DOULEUR;Rage de dents;Severe toothache;ألم أسنان شديد
+JOUE_GONFLEE;CONSULTATION;60;non;INFECTION;Joue gonflée;Swollen cheek;انتفاخ الخد
+DENT_CASSEE;CONSULTATION;44;non;TRAUMATISME;Dent cassée ou tombée;Broken or lost tooth;سن مكسور أو ساقط
+DENT_SENSIBLE;CONSULTATION;18;non;;Dent sensible au froid ou au chaud;Tooth sensitive to cold or heat;سن حساس للبرد أو الحرارة
+CARIE;CONSULTATION;20;non;;Carie, trou dans une dent;Cavity;تسوس
+GENCIVES;CONSULTATION;22;non;SAIGNEMENT;Gencives qui saignent;Bleeding gums;نزيف اللثة
+DENT_BOUGE;CONSULTATION;28;non;;Dent qui bouge;Loose tooth;سن متحرك
+DETARTRAGE;CONSULTATION;6;non;SUIVI;Détartrage;Scaling;تنظيف الأسنان
+APPAREIL_CASSE;CONSULTATION;26;non;;Appareil ou couronne abîmés;Damaged brace or crown;جهاز أو تاج متضرر
+DENTS_ALIGNEES;CONSULTATION;6;non;;Dents mal placées;Crooked teeth;أسنان غير منتظمة
+DENT_ABSENTE;CONSULTATION;10;non;;Remplacer une dent;Replace a tooth;تعويض سن
+PLAIE_BOUCHE;CONSULTATION;34;non;;Plaie dans la bouche qui dure;Mouth sore that lasts;قرحة في الفم لا تزول
+ACCIDENT_TRAVAIL;CONSULTATION;40;non;TRAUMATISME;Accident du travail;Work accident;حادث عمل
+APTITUDE;CONSULTATION;5;non;SUIVI;Visite d'aptitude;Fitness-for-work visit;فحص الأهلية للعمل
+MORSURE;CONSULTATION;62;non;TRAUMATISME;Morsure ou griffure d'animal;Animal bite or scratch;عضة أو خدش حيوان
+VOYAGE;CONSULTATION;40;non;FIEVRE;Malade après un voyage;Ill after travelling;مرض بعد سفر
+APPETIT;CONSULTATION;16;non;;Alimentation, appétit;Diet, appetite;التغذية والشهية
+CHUTES_AGE;CONSULTATION;46;non;TRAUMATISME;Chutes répétées;Repeated falls;سقوط متكرر
+CONFUSION;CONSULTATION;66;non;;Confusion soudaine;Sudden confusion;ارتباك مفاجئ
+DON_SANG;CONSULTATION;5;non;;Don du sang;Blood donation;التبرع بالدم
+C_RESULTATS;CONTROLE;8;non;SUIVI;Montrer mes résultats;Show my results;عرض نتائجي
+C_ORDONNANCE;CONTROLE;5;non;SUIVI;Renouveler mon traitement;Renew my treatment;تجديد علاجي
+C_VA_MIEUX;CONTROLE;4;non;SUIVI;Je vais mieux;I feel better;أنا أفضل حالا
+C_PAREIL;CONTROLE;20;non;;Rien n'a changé;Nothing has changed;لم يتغير شيء
+C_PIRE;CONTROLE;46;non;;Je vais moins bien;I feel worse;حالتي أسوأ
+C_EFFETS;CONTROLE;36;non;;Le médicament me gêne;The medicine bothers me;الدواء يزعجني
+C_ARRET;CONTROLE;34;non;;J'ai arrêté mon traitement;I stopped my treatment;أوقفت علاجي
+C_TENSION;CONTROLE;10;non;SUIVI;Contrôler ma tension;Check my blood pressure;مراقبة ضغط الدم
+C_TENSION_HAUTE;CONTROLE;42;non;;Tension encore trop haute;Blood pressure still too high;ضغط الدم لا يزال مرتفعا
+C_SUCRE;CONTROLE;10;non;SUIVI;Contrôler mon diabète;Check my diabetes;مراقبة السكري
+C_SUCRE_MAUVAIS;CONTROLE;46;non;;Glycémie mal équilibrée;Poorly controlled blood sugar;سكر غير متوازن
+C_PLAIE;CONTROLE;12;non;SUIVI;Pansement ou fils à retirer;Dressing or stitches to remove;تغيير الضماد أو نزع الخيوط
+C_PLAIE_INFECTEE;CONTROLE;56;non;INFECTION;Plaie rouge, chaude ou qui coule;Red, hot or oozing wound;جرح أحمر أو ساخن أو يسيل
+C_OPERATION;CONTROLE;14;non;SUIVI;Contrôle après opération;Check after surgery;مراقبة بعد عملية
+C_FIEVRE;CONTROLE;46;non;FIEVRE;Fièvre depuis la dernière visite;Fever since the last visit;حمى منذ آخر زيارة
+C_DOULEUR;CONTROLE;34;non;DOULEUR;J'ai encore mal;Still in pain;ما زلت أتألم
+C_GROSSESSE;CONTROLE;10;non;SUIVI;Visite de grossesse prévue;Planned pregnancy visit;زيارة حمل مبرمجة
+C_ECHOGRAPHIE;CONTROLE;8;non;SUIVI;Échographie de suivi;Follow-up ultrasound;تصوير بالصدى للمتابعة
+C_STERILET;CONTROLE;12;non;SUIVI;Contrôle du stérilet ou de la pilule;Coil or pill check;مراقبة اللولب أو الحبوب
+C_ENFANT;CONTROLE;8;non;SUIVI;Poids, taille, vaccins;Weight, height, vaccines;الوزن والطول واللقاحات
+C_VUE;CONTROLE;8;non;SUIVI;Contrôler ma vue;Check my sight;مراقبة البصر
+C_TENSION_OEIL;CONTROLE;16;non;SUIVI;Tension de l'œil;Eye pressure;ضغط العين
+C_AUDITION;CONTROLE;10;non;SUIVI;Test d'audition;Hearing test;فحص السمع
+C_PLATRE;CONTROLE;14;non;SUIVI;Contrôle ou retrait du plâtre;Cast check or removal;مراقبة أو نزع الجبس
+C_REEDUCATION;CONTROLE;8;non;SUIVI;Suivi de rééducation;Rehabilitation follow-up;متابعة إعادة التأهيل
+C_APPAREIL;CONTROLE;8;non;SUIVI;Réglage de l'appareil;Adjust the device;ضبط الجهاز
+C_DENTS;CONTROLE;6;non;SUIVI;Contrôle des dents;Dental check;مراقبة الأسنان
+C_CRISES;CONTROLE;50;non;;Nouvelles crises;New attacks;نوبات جديدة
+C_MORAL;CONTROLE;14;non;SUIVI;Parler de mon moral;Talk about my mood;الحديث عن حالتي النفسية
+C_DIALYSE;CONTROLE;20;non;SUIVI;Suivi des reins ou de la dialyse;Kidney or dialysis follow-up;متابعة الكلى أو الغسيل
+C_CHIMIO;CONTROLE;22;non;SUIVI;Avant ou après une séance;Before or after a session;قبل أو بعد حصة علاج
+C_PEAU;CONTROLE;10;non;SUIVI;Suivi de la peau;Skin follow-up;متابعة الجلد
+C_POIDS;CONTROLE;8;non;SUIVI;Suivi du poids;Weight follow-up;متابعة الوزن
+C_SOUFFLE;CONTROLE;12;non;SUIVI;Contrôler ma respiration;Check my breathing;مراقبة التنفس
+C_COEUR;CONTROLE;12;non;SUIVI;Contrôle du cœur (ECG);Heart check (ECG);مراقبة القلب
+C_REPRISE;CONTROLE;6;non;SUIVI;Reprise du travail ou du sport;Back to work or sport;العودة للعمل أو الرياضة

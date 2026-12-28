@@ -1,0 +1,4 @@
+# Fins de ligne identiques sous Windows et Linux : Prettier et black les vérifient.
+* text=auto eol=lf
+*.png binary
+*.webp binary

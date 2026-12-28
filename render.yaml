@@ -1,0 +1,22 @@
+# Blueprint Render : API DZ-MedQueue. La base est chez Neon, le frontend chez Vercel.
+services:
+  - type: web
+    name: dz-medqueue-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # L'offre gratuite n'a pas de commande de pré-déploiement : les migrations passent ici.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false

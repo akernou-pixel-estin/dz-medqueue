@@ -1,0 +1,6423 @@
+openapi: 3.1.0
+info:
+  title: DZ-MedQueue
+  description: File d'attente en temps réel pour cabinets médicaux.
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      tags:
+      - système
+      summary: Health
+      description: 'Route légère : réveille le serveur gratuit, sans toucher à la base.'
+      operationId: health
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /wilayas:
+    get:
+      tags:
+      - référentiels
+      summary: List Wilayas
+      operationId: list_wilayas
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/WilayaOut'
+                type: array
+                title: Response List Wilayas
+  /communes:
+    get:
+      tags:
+      - référentiels
+      summary: List Communes
+      description: Communes d'une wilaya.
+      operationId: list_communes
+      parameters:
+      - name: wilaya
+        in: query
+        required: true
+        schema:
+          type: integer
+          maximum: 69
+          minimum: 1
+          title: Wilaya
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommuneOut'
+                title: Response List Communes
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /specialties:
+    get:
+      tags:
+      - référentiels
+      summary: List Specialties
+      operationId: list_specialties
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SpecialtyOut'
+                type: array
+                title: Response List Specialties
+  /symptoms:
+    get:
+      tags:
+      - référentiels
+      summary: List Symptoms
+      description: Symptômes à cocher pour une spécialité, consultation puis contrôle.
+      operationId: list_symptoms
+      parameters:
+      - name: specialty
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[A-Z_]{3,40}$
+          default: GENERALISTE
+          title: Specialty
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SymptomOut'
+                title: Response List Symptoms
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /auth/register:
+    post:
+      tags:
+      - comptes
+      summary: Register
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /auth/register/doctor:
+    post:
+      tags:
+      - comptes
+      summary: Register Doctor
+      operationId: register_doctor
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DoctorRegisterIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /auth/register/secretary:
+    post:
+      tags:
+      - comptes
+      summary: Register Secretary
+      description: Le compte n'ouvre aucune file avant l'accord d'un médecin.
+      operationId: register_secretary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecretaryRegisterIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /auth/login:
+    post:
+      tags:
+      - comptes
+      summary: Login
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /auth/me:
+    get:
+      tags:
+      - comptes
+      summary: Me
+      operationId: me
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+    patch:
+      tags:
+      - comptes
+      summary: Update Me
+      operationId: update_me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /auth/me/practice:
+    put:
+      tags:
+      - comptes
+      summary: Update Practice
+      operationId: update_practice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PracticeIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /auth/me/password:
+    post:
+      tags:
+      - comptes
+      summary: Change Password
+      description: Ferme les autres sessions ouvertes et rend un nouveau jeton.
+      operationId: change_password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /notifications:
+    get:
+      tags:
+      - comptes
+      summary: List Notifications
+      operationId: list_notifications
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/NotificationOut'
+                type: array
+                title: Response List Notifications
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /notifications/read:
+    post:
+      tags:
+      - comptes
+      summary: Read Notifications
+      operationId: read_notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/ReadIn'
+              - type: 'null'
+              title: Data
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /auth/me/photo:
+    put:
+      tags:
+      - comptes
+      summary: Set Photo
+      description: JPEG, PNG ou WebP, 1 Mo au plus.
+      operationId: set_photo
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_set_photo'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '413':
+          description: Content Too Large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+    delete:
+      tags:
+      - comptes
+      summary: Remove Photo
+      operationId: remove_photo
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /users/{user_id}/photo:
+    get:
+      tags:
+      - comptes
+      summary: Get Photo
+      description: La sienne, celle d'un médecin, ou celle d'un patient de son cabinet.
+      operationId: get_photo
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            image/*: {}
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /doctors:
+    get:
+      tags:
+      - patient
+      summary: List Doctors
+      description: La première heure libre tient compte du trajet depuis la commune du patient.
+      operationId: list_doctors
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/DoctorOut'
+                type: array
+                title: Response List Doctors
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /doctors/{doctor_id}/agenda:
+    post:
+      tags:
+      - patient
+      summary: Doctor Agenda
+      description: 'Heures libres d''aujourd''hui et des 7 jours suivants. N''enregistre rien.
+
+
+        POST, car les symptômes n''ont pas leur place dans une adresse.'
+      operationId: doctor_agenda
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgendaOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /tickets:
+    post:
+      tags:
+      - patient
+      summary: Take Ticket
+      operationId: take_ticket
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /tickets/mine:
+    get:
+      tags:
+      - patient
+      summary: My Tickets
+      description: Tickets en cours d'abord, puis l'historique.
+      operationId: my_tickets
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PatientTicketOut'
+                title: Response My Tickets
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /tickets/{ticket_id}:
+    get:
+      tags:
+      - patient
+      summary: My Ticket
+      operationId: my_ticket
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /tickets/{ticket_id}/on-my-way:
+    post:
+      tags:
+      - patient
+      summary: On My Way
+      operationId: on_my_way
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /tickets/{ticket_id}/cancel:
+    post:
+      tags:
+      - patient
+      summary: Cancel
+      operationId: cancel
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /exchanges/{exchange_id}/answer:
+    post:
+      tags:
+      - patient
+      summary: Answer Exchange
+      description: Le patient de devant accepte, ou non, de laisser passer celui qui le suit.
+      operationId: answer_exchange
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: exchange_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Exchange Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExchangeAnswerIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /tickets/{ticket_id}/files:
+    post:
+      tags:
+      - patient
+      summary: Add File
+      description: PDF, JPEG, PNG ou WebP, 5 Mo au plus, 3 par ticket. Lisible par le médecin seulement.
+      operationId: add_file
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_add_file'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Content Too Large
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unsupported Media Type
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /tickets/{ticket_id}/files/{file_id}:
+    delete:
+      tags:
+      - patient
+      summary: Remove File
+      operationId: remove_file
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/doctors:
+    get:
+      tags:
+      - cabinet
+      summary: My Doctors
+      description: 'Médecins avec qui cette personne travaille. Pour un médecin : lui-même.'
+      operationId: my_doctors
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/StaffMember'
+                type: array
+                title: Response My Doctors
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/directory:
+    get:
+      tags:
+      - cabinet
+      summary: Directory
+      description: Tous les médecins inscrits, pour qu'une secrétaire retrouve le sien.
+      operationId: directory
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          default: ''
+          title: Search
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DirectoryDoctor'
+                title: Response Directory
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/links:
+    get:
+      tags:
+      - cabinet
+      summary: List Links
+      operationId: list_links
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/LinkOut'
+                type: array
+                title: Response List Links
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - cabinet
+      summary: Ask Link
+      description: La secrétaire demande ; le médecin décide.
+      operationId: ask_link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/LinkOut'
+                type: array
+                title: Response Ask Link
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/links/{link_id}:
+    put:
+      tags:
+      - cabinet
+      summary: Answer Link
+      operationId: answer_link
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: link_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Link Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinkOut'
+                title: Response Answer Link
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+    delete:
+      tags:
+      - cabinet
+      summary: Remove Link
+      operationId: remove_link
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: link_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Link Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LinkOut'
+                title: Response Remove Link
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/messages:
+    post:
+      tags:
+      - cabinet
+      summary: Send Message
+      description: Mot court entre le médecin et sa secrétaire.
+      operationId: send_message
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/day-advice:
+    post:
+      tags:
+      - cabinet
+      summary: Day Advice
+      description: Conditions proposées et leurs effets, avant d'ouvrir la journée. N'enregistre rien.
+      operationId: day_advice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayAdviceIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayAdviceOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/days:
+    get:
+      tags:
+      - cabinet
+      summary: List Days
+      description: Journées ouvertes que cette personne peut gérer.
+      operationId: list_days
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/DayOut'
+                type: array
+                title: Response List Days
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - cabinet
+      summary: Open Day
+      operationId: open_day
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DayOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/doctors/{doctor_id}/week:
+    get:
+      tags:
+      - cabinet
+      summary: Get Week
+      description: Semaine habituelle, et ce que deviennent les 8 prochains jours.
+      operationId: get_week
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - cabinet
+      summary: Set Week
+      operationId: set_week
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeekIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/doctors/{doctor_id}/openings:
+    post:
+      tags:
+      - cabinet
+      summary: Ask Opening
+      description: 'Ouvrir un vendredi ou un samedi : rien ne change avant l''accord du médecin.'
+      operationId: ask_opening
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpeningIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/openings/{opening_id}:
+    put:
+      tags:
+      - cabinet
+      summary: Answer Opening
+      operationId: answer_opening
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: opening_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Opening Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/doctors/{doctor_id}/closings:
+    post:
+      tags:
+      - cabinet
+      summary: Close Date
+      description: Fermer une date. Les patients qui avaient une heure sont prévenus.
+      operationId: close_date
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClosingIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/doctors/{doctor_id}/exceptions/{day}:
+    delete:
+      tags:
+      - cabinet
+      summary: Forget Exception
+      description: Retirer une demande d'ouverture, ou rouvrir un jour fermé à la main.
+      operationId: forget_exception
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      - name: day
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+          title: Day
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeekOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/doctors/{doctor_id}/agenda:
+    post:
+      tags:
+      - cabinet
+      summary: Staff Agenda
+      description: Heures libres, pour réserver au nom d'une personne au téléphone.
+      operationId: staff_agenda
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgendaOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/doctors/{doctor_id}/tickets:
+    post:
+      tags:
+      - cabinet
+      summary: Book
+      operationId: book
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: doctor_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Doctor Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}:
+    patch:
+      tags:
+      - cabinet
+      summary: Update Day
+      operationId: update_day
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DayPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}/close:
+    post:
+      tags:
+      - cabinet
+      summary: Close Day
+      operationId: close_day
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}/queue:
+    get:
+      tags:
+      - cabinet
+      summary: Get Queue
+      operationId: get_queue
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/days/{day_id}/stats:
+    get:
+      tags:
+      - cabinet
+      summary: Day Stats
+      operationId: day_stats
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatsOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/days/{day_id}/delay:
+    put:
+      tags:
+      - cabinet
+      summary: Report Delay
+      operationId: report_delay
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DelayIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}/signal:
+    post:
+      tags:
+      - cabinet
+      summary: Send Signal
+      description: 'Le médecin prévient sa secrétaire : elle seule fait entrer et sortir les patients.'
+      operationId: send_signal
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignalIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}/call-next:
+    post:
+      tags:
+      - cabinet
+      summary: Call Next
+      description: 'Appelle le premier patient présent. Refusé si un patient est déjà appelé.
+
+
+        La file est tenue par la secrétaire : un médecin envoie un signal (`/signal`).'
+      operationId: call_next
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/days/{day_id}/tickets:
+    post:
+      tags:
+      - cabinet
+      summary: Add Ticket
+      operationId: add_ticket
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: day_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Day Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WalkInIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/by-code/{code}:
+    get:
+      tags:
+      - cabinet
+      summary: Scan
+      description: 'Lecture d''un QR code : le code seul ne donne rien sans un compte du bon cabinet.'
+      operationId: scan
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/tickets/check-in:
+    post:
+      tags:
+      - cabinet
+      summary: Check In
+      description: 'QR code lu : le patient est présent, et son ticket vérifié. Sans cela, il n''entre
+        pas.'
+      operationId: check_in
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '422':
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - HTTPBearer: []
+  /staff/tickets/{ticket_id}/identity:
+    post:
+      tags:
+      - cabinet
+      summary: Check Identity
+      description: 'Sans téléphone : la date de naissance lue sur la carte doit être celle du compte.'
+      operationId: check_identity
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentityIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/{ticket_id}:
+    get:
+      tags:
+      - cabinet
+      summary: Ticket Detail
+      operationId: ticket_detail
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketDetailOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/tickets/{ticket_id}/files/{file_id}:
+    get:
+      tags:
+      - cabinet
+      summary: Read File
+      description: 'Document joint par le patient : réservé au médecin de la journée.'
+      operationId: read_file
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: file_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: File Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/pdf: {}
+            image/*: {}
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/tickets/{ticket_id}/transitions:
+    post:
+      tags:
+      - cabinet
+      summary: Transition
+      operationId: transition
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/{ticket_id}/arrival:
+    put:
+      tags:
+      - cabinet
+      summary: Set Arrival
+      operationId: set_arrival
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArrivalIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/{ticket_id}/urgency:
+    put:
+      tags:
+      - cabinet
+      summary: Decide Urgency
+      description: ACCORD demande leur avis aux patients de devant ; IMMEDIATE passe sans attendre.
+      operationId: decide_urgency
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UrgencyIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/exchanges/{exchange_id}:
+    put:
+      tags:
+      - cabinet
+      summary: Record Answer
+      description: Réponse donnée de vive voix, par un patient présent ou sans compte.
+      operationId: record_answer
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: exchange_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Exchange Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/{ticket_id}/duration:
+    put:
+      tags:
+      - cabinet
+      summary: Set Duration
+      operationId: set_duration
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DurationIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/tickets/{ticket_id}/reissue:
+    post:
+      tags:
+      - cabinet
+      summary: Reissue
+      description: 'Un patient absent revient : nouveau ticket en fin de file, l''ancien reste ABSENT.'
+      operationId: reissue
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueueOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+  /staff/patients:
+    get:
+      tags:
+      - cabinet
+      summary: List Patients
+      operationId: list_patients
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          default: ''
+          title: Search
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PatientOut'
+                title: Response List Patients
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/patients/{patient_id}:
+    get:
+      tags:
+      - cabinet
+      summary: Patient Record
+      description: Historique complet d'un patient, chez les médecins de cette personne.
+      operationId: patient_record
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: patient_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Patient Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientRecordOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /staff/stats:
+    get:
+      tags:
+      - cabinet
+      summary: Practice Stats
+      operationId: practice_stats
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 90
+          minimum: 7
+          default: 30
+          title: Days
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PracticeStatsOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AbsenceReason:
+      type: string
+      enum:
+      - NON_PRESENTE
+      - ANNULE_PAR_PATIENT
+      - JOURNEE_CLOTUREE
+      title: AbsenceReason
+    AgendaDay:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        status:
+          $ref: '#/components/schemas/DayStatus'
+        times:
+          items:
+            type: string
+            format: date-time
+          type: array
+          title: Times
+          description: Heures libres, assez longues pour ce motif
+        taken:
+          type: boolean
+          title: Taken
+          description: Ce patient a déjà un ticket ce jour-là
+          default: false
+      type: object
+      required:
+      - day
+      - status
+      - times
+      title: AgendaDay
+    AgendaOut:
+      properties:
+        duration_minutes:
+          type: integer
+          title: Duration Minutes
+        travel_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Travel Minutes
+          description: Trajet pris en compte pour aujourd'hui
+        days:
+          items:
+            $ref: '#/components/schemas/AgendaDay'
+          type: array
+          title: Days
+      type: object
+      required:
+      - duration_minutes
+      - travel_minutes
+      - days
+      title: AgendaOut
+      description: Aujourd'hui et les 7 jours suivants.
+    AnswerIn:
+      properties:
+        accept:
+          type: boolean
+          title: Accept
+      additionalProperties: false
+      type: object
+      required:
+      - accept
+      title: AnswerIn
+    ArrivalIn:
+      properties:
+        arrived:
+          type: boolean
+          title: Arrived
+      additionalProperties: false
+      type: object
+      required:
+      - arrived
+      title: ArrivalIn
+    Body_add_file:
+      properties:
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_add_file
+    Body_set_photo:
+      properties:
+        file:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_set_photo
+    BookingIn:
+      properties:
+        patient_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Patient Id
+        patient_name:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 2
+          - type: 'null'
+          title: Patient Name
+        patient_phone:
+          anyOf:
+          - type: string
+            pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          - type: 'null'
+          title: Patient Phone
+        motif:
+          $ref: '#/components/schemas/Motif'
+        description:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Description
+        symptoms:
+          items:
+            type: string
+            pattern: ^[A-Z_]{3,40}$
+          type: array
+          maxItems: 10
+          title: Symptoms
+          default: []
+        intensity:
+          anyOf:
+          - $ref: '#/components/schemas/Intensity'
+          - type: 'null'
+        arrived:
+          type: boolean
+          title: Arrived
+          default: true
+        immediate:
+          type: boolean
+          title: Immediate
+          description: 'Urgence vitale : passe sans demander aux autres'
+          default: false
+        at:
+          type: string
+          format: date-time
+          title: At
+      additionalProperties: false
+      type: object
+      required:
+      - motif
+      - at
+      title: BookingIn
+      description: Heure réservée par la secrétaire pour une personne qui n'est pas au cabinet.
+    BusyHour:
+      properties:
+        weekday:
+          type: integer
+          title: Weekday
+          description: '0 : lundi'
+        hour:
+          type: integer
+          title: Hour
+        average:
+          type: number
+          title: Average
+          description: Arrivées en moyenne, ce jour-là à cette heure-là
+      type: object
+      required:
+      - weekday
+      - hour
+      - average
+      title: BusyHour
+    CheckInIn:
+      properties:
+        code:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Code
+        ticket_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Ticket Id
+          description: 'Patient attendu : le code d''une autre personne est refusé'
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      title: CheckInIn
+    CloseIn:
+      properties:
+        force:
+          type: boolean
+          title: Force
+          description: Clôture même s'il reste des patients en attente
+          default: false
+      additionalProperties: false
+      type: object
+      title: CloseIn
+    ClosingIn:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        force:
+          type: boolean
+          title: Force
+          description: Ferme même si des patients ont pris une heure
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - day
+      title: ClosingIn
+    CommuneOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        wilaya_code:
+          type: integer
+          title: Wilaya Code
+        name_fr:
+          type: string
+          title: Name Fr
+        name_ar:
+          type: string
+          title: Name Ar
+        latitude:
+          type: number
+          title: Latitude
+        longitude:
+          type: number
+          title: Longitude
+      type: object
+      required:
+      - id
+      - wilaya_code
+      - name_fr
+      - name_ar
+      - latitude
+      - longitude
+      title: CommuneOut
+    Crowd:
+      type: string
+      enum:
+      - CALME
+      - NORMALE
+      - MARCHE
+      - EPIDEMIE
+      title: Crowd
+    DayAdviceIn:
+      properties:
+        doctor_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Doctor Id
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        pause_minutes:
+          type: integer
+          maximum: 180.0
+          minimum: 0.0
+          title: Pause Minutes
+          default: 0
+        conditions:
+          anyOf:
+          - $ref: '#/components/schemas/DayConditions'
+          - type: 'null'
+      additionalProperties: false
+      type: object
+      required:
+      - starts_at
+      title: DayAdviceIn
+      description: Brouillon de la journée. Sans `conditions`, celles proposées par le serveur sont prises.
+    DayAdviceOut:
+      properties:
+        weather:
+          anyOf:
+          - $ref: '#/components/schemas/WeatherOut'
+          - type: 'null'
+          description: 'Météo réelle. null : service indisponible'
+        suggested:
+          $ref: '#/components/schemas/DayConditions'
+        travel_effects:
+          items:
+            $ref: '#/components/schemas/EffectOut'
+          type: array
+          title: Travel Effects
+        duration_effects:
+          items:
+            $ref: '#/components/schemas/EffectOut'
+          type: array
+          title: Duration Effects
+        control_minutes:
+          type: integer
+          title: Control Minutes
+        consultation_minutes:
+          type: integer
+          title: Consultation Minutes
+        max_tickets:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Max Tickets
+          description: null sans heure de fin
+      type: object
+      required:
+      - weather
+      - suggested
+      - travel_effects
+      - duration_effects
+      - control_minutes
+      - consultation_minutes
+      - max_tickets
+      title: DayAdviceOut
+    DayConditions:
+      properties:
+        weather:
+          $ref: '#/components/schemas/Weather'
+          default: NUAGES
+        transport:
+          $ref: '#/components/schemas/Transport'
+          default: NORMAUX
+        roads:
+          $ref: '#/components/schemas/Roads'
+          default: FLUIDES
+        period:
+          $ref: '#/components/schemas/Period'
+          default: NORMALE
+        crowd:
+          $ref: '#/components/schemas/Crowd'
+          default: NORMALE
+        team:
+          $ref: '#/components/schemas/Team'
+          default: COMPLETE
+        equipment:
+          $ref: '#/components/schemas/Equipment'
+          default: NORMAL
+      additionalProperties: false
+      type: object
+      title: DayConditions
+      description: Ce que la secrétaire sait ce matin. Les effets sont calculés par le serveur.
+    DayIn:
+      properties:
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        pause_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Pause At
+        pause_minutes:
+          anyOf:
+          - type: integer
+            maximum: 180.0
+            minimum: 5.0
+          - type: 'null'
+          title: Pause Minutes
+        seats:
+          anyOf:
+          - type: integer
+            maximum: 200.0
+            minimum: 1.0
+          - type: 'null'
+          title: Seats
+        note:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Note
+        doctor_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Doctor Id
+          description: Obligatoire pour une secrétaire
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        conditions:
+          $ref: '#/components/schemas/DayConditions'
+          default:
+            weather: NUAGES
+            transport: NORMAUX
+            roads: FLUIDES
+            period: NORMALE
+            crowd: NORMALE
+            team: COMPLETE
+            equipment: NORMAL
+        control_minutes:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 5.0
+          - type: 'null'
+          title: Control Minutes
+        consultation_minutes:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 5.0
+          - type: 'null'
+          title: Consultation Minutes
+        emergency_minutes:
+          type: integer
+          maximum: 120.0
+          minimum: 5.0
+          title: Emergency Minutes
+          default: 20
+        max_tickets:
+          type: integer
+          maximum: 200.0
+          minimum: 1.0
+          title: Max Tickets
+          default: 40
+      additionalProperties: false
+      type: object
+      required:
+      - starts_at
+      title: DayIn
+    DayOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        doctor:
+          $ref: '#/components/schemas/StaffMember'
+        day:
+          type: string
+          format: date
+          title: Day
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        opened_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Opened At
+          description: 'null : préparée, pas encore ouverte'
+        closed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Closed At
+        control_minutes:
+          type: integer
+          title: Control Minutes
+        consultation_minutes:
+          type: integer
+          title: Consultation Minutes
+        emergency_minutes:
+          type: integer
+          title: Emergency Minutes
+        max_tickets:
+          type: integer
+          title: Max Tickets
+        resume_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Resume At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        pause_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Pause At
+        pause_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Pause Minutes
+        seats:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Seats
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+        conditions:
+          $ref: '#/components/schemas/DayConditions'
+        travel_effects:
+          items:
+            $ref: '#/components/schemas/EffectOut'
+          type: array
+          title: Travel Effects
+        duration_effects:
+          items:
+            $ref: '#/components/schemas/EffectOut'
+          type: array
+          title: Duration Effects
+        signal:
+          anyOf:
+          - $ref: '#/components/schemas/DoctorSignal'
+          - type: 'null'
+          description: Dernier signal du médecin, sans suite encore
+        signal_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Signal At
+      type: object
+      required:
+      - id
+      - doctor
+      - day
+      - starts_at
+      - opened_at
+      - closed_at
+      - control_minutes
+      - consultation_minutes
+      - emergency_minutes
+      - max_tickets
+      - resume_at
+      - ends_at
+      - pause_at
+      - pause_minutes
+      - seats
+      - note
+      - conditions
+      - travel_effects
+      - duration_effects
+      - signal
+      - signal_at
+      title: DayOut
+    DayPatch:
+      properties:
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        pause_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Pause At
+        pause_minutes:
+          anyOf:
+          - type: integer
+            maximum: 180.0
+            minimum: 5.0
+          - type: 'null'
+          title: Pause Minutes
+        seats:
+          anyOf:
+          - type: integer
+            maximum: 200.0
+            minimum: 1.0
+          - type: 'null'
+          title: Seats
+        note:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Note
+        conditions:
+          anyOf:
+          - $ref: '#/components/schemas/DayConditions'
+          - type: 'null'
+        control_minutes:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 5.0
+          - type: 'null'
+          title: Control Minutes
+        consultation_minutes:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 5.0
+          - type: 'null'
+          title: Consultation Minutes
+        emergency_minutes:
+          anyOf:
+          - type: integer
+            maximum: 120.0
+            minimum: 5.0
+          - type: 'null'
+          title: Emergency Minutes
+        max_tickets:
+          anyOf:
+          - type: integer
+            maximum: 200.0
+            minimum: 1.0
+          - type: 'null'
+          title: Max Tickets
+      additionalProperties: false
+      type: object
+      title: DayPatch
+    DayStatus:
+      type: string
+      enum:
+      - OUVERT
+      - COMPLET
+      - FERME
+      - DEMANDE
+      title: DayStatus
+    DelayIn:
+      properties:
+        minutes:
+          anyOf:
+          - type: integer
+            maximum: 480.0
+            minimum: 0.0
+          - type: 'null'
+          title: Minutes
+          description: 0 annule le retard annoncé
+        arrives_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Arrives At
+      additionalProperties: false
+      type: object
+      title: DelayIn
+      description: Un nombre de minutes, ou l'heure d'arrivée du médecin.
+    DirectoryDoctor:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        specialty:
+          anyOf:
+          - $ref: '#/components/schemas/SpecialtyOut'
+          - type: 'null'
+        practice:
+          $ref: '#/components/schemas/PracticeOut'
+        verified:
+          type: boolean
+          title: Verified
+        link:
+          anyOf:
+          - $ref: '#/components/schemas/LinkStatus'
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - full_name
+      - phone
+      - photo_at
+      - specialty
+      - practice
+      - verified
+      - link
+      title: DirectoryDoctor
+    DoctorOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+          description: Numéro du médecin ; celui du cabinet est dans practice
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        specialty:
+          anyOf:
+          - $ref: '#/components/schemas/SpecialtyOut'
+          - type: 'null'
+        practice:
+          $ref: '#/components/schemas/PracticeOut'
+        verified:
+          type: boolean
+          title: Verified
+        published:
+          type: boolean
+          title: Published
+          description: Le cabinet a ouvert au moins un jour de la semaine
+        open_today:
+          type: boolean
+          title: Open Today
+        note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Note
+          description: Mot du cabinet pour aujourd'hui
+        waiting_count:
+          type: integer
+          title: Waiting Count
+          description: Patients qui attendent aujourd'hui
+        next_slot_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Next Slot At
+          description: Première heure libre d'une consultation où ce patient peut être là
+        is_full:
+          type: boolean
+          title: Is Full
+          description: Plus aucune heure libre de la semaine
+        motifs:
+          items:
+            $ref: '#/components/schemas/MotifOffer'
+          type: array
+          title: Motifs
+      type: object
+      required:
+      - id
+      - full_name
+      - phone
+      - photo_at
+      - specialty
+      - practice
+      - verified
+      - published
+      - open_today
+      - note
+      - waiting_count
+      - next_slot_at
+      - is_full
+      - motifs
+      title: DoctorOut
+      description: Médecin visible par les patients, avec sa journée ouverte s'il y en a une.
+    DoctorRegisterIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: Password
+        first_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Last Name
+        phone:
+          type: string
+          pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          title: Phone
+        specialty_id:
+          type: integer
+          title: Specialty Id
+        order_number:
+          type: string
+          pattern: ^[A-Za-z0-9/ .-]{3,30}$
+          title: Order Number
+          description: Numéro d'inscription à l'Ordre, déclaré par le médecin
+        practice:
+          $ref: '#/components/schemas/PracticeIn'
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      - first_name
+      - last_name
+      - phone
+      - specialty_id
+      - order_number
+      - practice
+      title: DoctorRegisterIn
+    DoctorSignal:
+      type: string
+      enum:
+      - FINI
+      - PRET
+      title: DoctorSignal
+      description: Le médecin prévient ; la secrétaire agit sur la file.
+    DurationIn:
+      properties:
+        duration_minutes:
+          type: integer
+          maximum: 120.0
+          minimum: 5.0
+          title: Duration Minutes
+      additionalProperties: false
+      type: object
+      required:
+      - duration_minutes
+      title: DurationIn
+    EffectOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        percent:
+          type: integer
+          title: Percent
+      type: object
+      required:
+      - code
+      - percent
+      title: EffectOut
+    Equipment:
+      type: string
+      enum:
+      - NORMAL
+      - ELECTRICITE
+      - EAU
+      - INTERNET
+      - APPAREIL
+      title: Equipment
+    ErrorBody:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+        fields:
+          anyOf:
+          - additionalProperties:
+              type: string
+            type: object
+          - type: 'null'
+          title: Fields
+      type: object
+      required:
+      - code
+      - message
+      title: ErrorBody
+    ErrorOut:
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+      type: object
+      required:
+      - error
+      title: ErrorOut
+    EventOut:
+      properties:
+        from_state:
+          anyOf:
+          - $ref: '#/components/schemas/TicketState'
+          - type: 'null'
+        to_state:
+          $ref: '#/components/schemas/TicketState'
+        at:
+          type: string
+          format: date-time
+          title: At
+        actor_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Actor Name
+      type: object
+      required:
+      - from_state
+      - to_state
+      - at
+      - actor_name
+      title: EventOut
+    ExchangeAnswerIn:
+      properties:
+        accept:
+          type: boolean
+          title: Accept
+      additionalProperties: false
+      type: object
+      required:
+      - accept
+      title: ExchangeAnswerIn
+    ExchangeKind:
+      type: string
+      enum:
+      - ECHANGE
+      - URGENCE
+      title: ExchangeKind
+      description: 'ECHANGE : proposé par le programme. URGENCE : demandé par le cabinet.'
+    ExchangeOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        kind:
+          $ref: '#/components/schemas/ExchangeKind'
+        role:
+          type: string
+          enum:
+          - CEDER
+          - AVANCER
+          title: Role
+        new_estimate_at:
+          type: string
+          format: date-time
+          title: New Estimate At
+          description: Heure de passage si l'échange se fait
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+        accepted:
+          type: integer
+          title: Accepted
+          description: 'Urgence : nombre de patients qui ont dit oui'
+        asked:
+          type: integer
+          title: Asked
+          description: 'Urgence : nombre de patients interrogés'
+      type: object
+      required:
+      - id
+      - kind
+      - role
+      - new_estimate_at
+      - expires_at
+      - accepted
+      - asked
+      title: ExchangeOut
+      description: Échange proposé. Ne dit jamais qui est l'autre patient, ni pourquoi il est pressé.
+    ExchangeStatus:
+      type: string
+      enum:
+      - PROPOSE
+      - ACCEPTE
+      - REFUSE
+      - SANS_REPONSE
+      - ANNULE
+      title: ExchangeStatus
+      description: 'Échange de place entre deux voisins : le patient de devant décide.'
+    FileOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        media_type:
+          type: string
+          title: Media Type
+        size:
+          type: integer
+          title: Size
+      type: object
+      required:
+      - id
+      - name
+      - media_type
+      - size
+      title: FileOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Health:
+      properties:
+        status:
+          type: string
+          const: ok
+          title: Status
+      type: object
+      required:
+      - status
+      title: Health
+    HistoryDay:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        served:
+          type: integer
+          title: Served
+        absent:
+          type: integer
+          title: Absent
+        cancelled:
+          type: integer
+          title: Cancelled
+        average_wait_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Wait Minutes
+      type: object
+      required:
+      - day
+      - served
+      - absent
+      - cancelled
+      - average_wait_minutes
+      title: HistoryDay
+    HourPoint:
+      properties:
+        at:
+          type: string
+          format: date-time
+          title: At
+        waiting:
+          type: integer
+          title: Waiting
+      type: object
+      required:
+      - at
+      - waiting
+      title: HourPoint
+    IdentityIn:
+      properties:
+        birth_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Birth Date
+          description: Lue sur la pièce d'identité, obligatoire si le patient a un compte
+      additionalProperties: false
+      type: object
+      title: IdentityIn
+    Intensity:
+      type: string
+      enum:
+      - LEGERE
+      - MOYENNE
+      - FORTE
+      title: Intensity
+    LinkIn:
+      properties:
+        doctor_id:
+          type: integer
+          title: Doctor Id
+      additionalProperties: false
+      type: object
+      required:
+      - doctor_id
+      title: LinkIn
+    LinkOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        status:
+          $ref: '#/components/schemas/LinkStatus'
+        person:
+          $ref: '#/components/schemas/LinkPerson'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - status
+      - person
+      - created_at
+      title: LinkOut
+    LinkPerson:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        specialty:
+          anyOf:
+          - $ref: '#/components/schemas/SpecialtyOut'
+          - type: 'null'
+        practice:
+          anyOf:
+          - $ref: '#/components/schemas/PracticeOut'
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - full_name
+      - phone
+      - photo_at
+      - specialty
+      - practice
+      title: LinkPerson
+    LinkStatus:
+      type: string
+      enum:
+      - EN_ATTENTE
+      - ACCEPTE
+      - REFUSE
+      title: LinkStatus
+      description: Une secrétaire ne voit rien avant l'accord du médecin.
+    LoginIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginIn
+    MessageIn:
+      properties:
+        text:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Text
+        doctor_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Doctor Id
+          description: Obligatoire pour une secrétaire
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      title: MessageIn
+    Motif:
+      type: string
+      enum:
+      - CONTROLE
+      - CONSULTATION
+      - URGENCE
+      title: Motif
+    MotifOffer:
+      properties:
+        motif:
+          $ref: '#/components/schemas/Motif'
+        duration_minutes:
+          type: integer
+          title: Duration Minutes
+      type: object
+      required:
+      - motif
+      - duration_minutes
+      title: MotifOffer
+    MotifStats:
+      properties:
+        motif:
+          $ref: '#/components/schemas/Motif'
+        served:
+          type: integer
+          title: Served
+        planned_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Planned Minutes
+        real_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Real Minutes
+      type: object
+      required:
+      - motif
+      - served
+      - planned_minutes
+      - real_minutes
+      title: MotifStats
+    NotificationKind:
+      type: string
+      enum:
+      - TICKET_CREE
+      - HEURE_MODIFIEE
+      - MEDECIN_EN_RETARD
+      - PATIENT_SUIVANT_APPELE
+      - APPELE
+      - URGENCE_VALIDEE
+      - URGENCE_REFUSEE
+      - ABSENT
+      - JOURNEE_CLOTUREE
+      - ECHANGE_DEMANDE
+      - ECHANGE_POSSIBLE
+      - ECHANGE_CEDE
+      - ECHANGE_OBTENU
+      - ECHANGE_SANS_SUITE
+      - URGENCE_DEMANDE
+      - URGENCE_CEDE
+      - URGENCE_AVANCE
+      - URGENCE_DEVANT
+      - CABINET_URGENCE
+      - CABINET_ACCORD
+      - CABINET_REFUS
+      - CABINET_ECHANGE
+      - CABINET_ANNULE
+      - CABINET_EN_ROUTE
+      - CABINET_RETARD
+      - CABINET_MESSAGE
+      - CABINET_JOURNEE
+      - CABINET_SIGNAL
+      - LIEN_DEMANDE
+      - LIEN_ACCEPTE
+      - LIEN_REFUSE
+      - OUVERTURE_DEMANDE
+      - OUVERTURE_ACCEPTEE
+      - OUVERTURE_REFUSEE
+      title: NotificationKind
+    NotificationOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        ticket_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Ticket Id
+        kind:
+          $ref: '#/components/schemas/NotificationKind'
+        payload:
+          additionalProperties:
+            anyOf:
+            - type: string
+            - type: integer
+            - type: 'null'
+          type: object
+          title: Payload
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        read_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Read At
+      type: object
+      required:
+      - id
+      - ticket_id
+      - kind
+      - payload
+      - created_at
+      - read_at
+      title: NotificationOut
+    OpeningIn:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        opens:
+          type: string
+          format: time
+          title: Opens
+        closes:
+          type: string
+          format: time
+          title: Closes
+      additionalProperties: false
+      type: object
+      required:
+      - day
+      - opens
+      - closes
+      title: OpeningIn
+    PasswordIn:
+      properties:
+        current:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Current
+        new:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: New
+      additionalProperties: false
+      type: object
+      required:
+      - current
+      - new
+      title: PasswordIn
+    PatientOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        commune:
+          anyOf:
+          - $ref: '#/components/schemas/CommuneOut'
+          - type: 'null'
+        honoured_visits:
+          type: integer
+          title: Honoured Visits
+        missed_visits:
+          type: integer
+          title: Missed Visits
+        last_visit_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Visit At
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+      type: object
+      required:
+      - id
+      - full_name
+      - phone
+      - commune
+      - honoured_visits
+      - missed_visits
+      - last_visit_at
+      - photo_at
+      title: PatientOut
+    PatientRecordOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        commune:
+          anyOf:
+          - $ref: '#/components/schemas/CommuneOut'
+          - type: 'null'
+        age:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Age
+        first_visit_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: First Visit At
+        last_visit_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Visit At
+        honoured_visits:
+          type: integer
+          title: Honoured Visits
+        missed_visits:
+          type: integer
+          title: Missed Visits
+        excused_visits:
+          type: integer
+          title: Excused Visits
+          description: Annulées, justifiées, ou journée clôturée
+        average_consultation_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Consultation Minutes
+        visits:
+          items:
+            $ref: '#/components/schemas/VisitOut'
+          type: array
+          title: Visits
+      type: object
+      required:
+      - id
+      - full_name
+      - phone
+      - photo_at
+      - commune
+      - age
+      - first_visit_at
+      - last_visit_at
+      - honoured_visits
+      - missed_visits
+      - excused_visits
+      - average_consultation_minutes
+      - visits
+      title: PatientRecordOut
+      description: Tout ce que ce cabinet sait d'un patient. Rien ne vient d'un autre médecin.
+    PatientTicketOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        number:
+          type: integer
+          title: Number
+        code:
+          type: string
+          title: Code
+        state:
+          $ref: '#/components/schemas/TicketState'
+        motif:
+          $ref: '#/components/schemas/Motif'
+        urgency:
+          $ref: '#/components/schemas/UrgencyStatus'
+        absence_reason:
+          anyOf:
+          - $ref: '#/components/schemas/AbsenceReason'
+          - type: 'null'
+        day_id:
+          type: integer
+          title: Day Id
+        day:
+          type: string
+          format: date
+          title: Day
+        day_open:
+          type: boolean
+          title: Day Open
+          description: La secrétaire a ouvert la journée
+        planned_at:
+          type: string
+          format: date-time
+          title: Planned At
+          description: Heure choisie par le patient
+        doctor_id:
+          type: integer
+          title: Doctor Id
+        doctor_name:
+          type: string
+          title: Doctor Name
+        doctor_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Doctor Phone
+        practice:
+          $ref: '#/components/schemas/PracticeOut'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        called_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Called At
+        started_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Started At
+        finished_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Finished At
+        on_the_way_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: On The Way At
+        arrived_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Arrived At
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Verified At
+          description: QR code contrôlé à l'accueil
+        people_ahead:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: People Ahead
+        people_behind:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: People Behind
+          description: Patients qui attendent après celui-ci
+        current_number:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Current Number
+          description: Numéro appelé ou en consultation
+        estimated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Estimated At
+        initial_estimate_at:
+          type: string
+          format: date-time
+          title: Initial Estimate At
+        doctor_resumes_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Doctor Resumes At
+        day_note:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Day Note
+        leave_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Leave At
+          description: null si la commune est inconnue
+        travel:
+          anyOf:
+          - $ref: '#/components/schemas/TravelOut'
+          - type: 'null'
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        symptoms:
+          items:
+            $ref: '#/components/schemas/SymptomOut'
+          type: array
+          title: Symptoms
+        files:
+          items:
+            $ref: '#/components/schemas/FileOut'
+          type: array
+          title: Files
+        exchange:
+          anyOf:
+          - $ref: '#/components/schemas/ExchangeOut'
+          - type: 'null'
+        server_time:
+          type: string
+          format: date-time
+          title: Server Time
+      type: object
+      required:
+      - id
+      - number
+      - code
+      - state
+      - motif
+      - urgency
+      - absence_reason
+      - day_id
+      - day
+      - day_open
+      - planned_at
+      - doctor_id
+      - doctor_name
+      - doctor_phone
+      - practice
+      - created_at
+      - called_at
+      - started_at
+      - finished_at
+      - on_the_way_at
+      - arrived_at
+      - verified_at
+      - people_ahead
+      - people_behind
+      - current_number
+      - estimated_at
+      - initial_estimate_at
+      - doctor_resumes_at
+      - day_note
+      - leave_at
+      - travel
+      - description
+      - symptoms
+      - files
+      - exchange
+      - server_time
+      title: PatientTicketOut
+      description: 'Vue du patient : aucune donnée sur les autres patients, ni sur le risque d''absence.'
+    Period:
+      type: string
+      enum:
+      - NORMALE
+      - RAMADAN
+      - VACANCES
+      - RENTREE
+      - FERIE
+      title: Period
+    PeriodTotals:
+      properties:
+        days:
+          type: integer
+          title: Days
+        served:
+          type: integer
+          title: Served
+        absent:
+          type: integer
+          title: Absent
+        cancelled:
+          type: integer
+          title: Cancelled
+        average_wait_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Wait Minutes
+        absence_rate:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Absence Rate
+      type: object
+      required:
+      - days
+      - served
+      - absent
+      - cancelled
+      - average_wait_minutes
+      - absence_rate
+      title: PeriodTotals
+    PracticeIn:
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 2
+          title: Name
+        address:
+          type: string
+          maxLength: 200
+          minLength: 3
+          title: Address
+        commune_id:
+          type: integer
+          title: Commune Id
+        phone:
+          type: string
+          pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          title: Phone
+        latitude:
+          anyOf:
+          - type: number
+            maximum: 38.0
+            minimum: 18.0
+          - type: 'null'
+          title: Latitude
+        longitude:
+          anyOf:
+          - type: number
+            maximum: 12.5
+            minimum: -9.0
+          - type: 'null'
+          title: Longitude
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - address
+      - commune_id
+      - phone
+      title: PracticeIn
+    PracticeOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        address:
+          type: string
+          title: Address
+        commune:
+          $ref: '#/components/schemas/CommuneOut'
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        latitude:
+          type: number
+          title: Latitude
+        longitude:
+          type: number
+          title: Longitude
+      type: object
+      required:
+      - id
+      - name
+      - address
+      - commune
+      - phone
+      - latitude
+      - longitude
+      title: PracticeOut
+    PracticeStatsOut:
+      properties:
+        since:
+          type: string
+          format: date
+          title: Since
+        now:
+          $ref: '#/components/schemas/PeriodTotals'
+        before:
+          $ref: '#/components/schemas/PeriodTotals'
+        days:
+          items:
+            $ref: '#/components/schemas/HistoryDay'
+          type: array
+          title: Days
+        busy_hours:
+          items:
+            $ref: '#/components/schemas/BusyHour'
+          type: array
+          title: Busy Hours
+        motifs:
+          items:
+            $ref: '#/components/schemas/MotifStats'
+          type: array
+          title: Motifs
+        new_patients:
+          type: integer
+          title: New Patients
+        returning_patients:
+          type: integer
+          title: Returning Patients
+        exchanges_accepted:
+          type: integer
+          title: Exchanges Accepted
+        exchanges_asked:
+          type: integer
+          title: Exchanges Asked
+      type: object
+      required:
+      - since
+      - now
+      - before
+      - days
+      - busy_hours
+      - motifs
+      - new_patients
+      - returning_patients
+      - exchanges_accepted
+      - exchanges_asked
+      title: PracticeStatsOut
+      description: Bilan d'une période, comparé à la période de même durée juste avant.
+    ProfileIn:
+      properties:
+        first_name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: First Name
+        last_name:
+          anyOf:
+          - type: string
+            maxLength: 60
+            minLength: 1
+          - type: 'null'
+          title: Last Name
+        phone:
+          anyOf:
+          - type: string
+            pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          - type: 'null'
+          title: Phone
+        commune_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Commune Id
+        birth_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Birth Date
+      additionalProperties: false
+      type: object
+      title: ProfileIn
+    QueueOut:
+      properties:
+        day:
+          $ref: '#/components/schemas/DayOut'
+        tickets:
+          items:
+            $ref: '#/components/schemas/StaffTicketOut'
+          type: array
+          title: Tickets
+          description: Patient actuel, puis file dans l'ordre de passage, puis tickets finis
+        next_ticket_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Next Ticket Id
+          description: Ticket que « Appeler le suivant » choisira
+        expected_end_at:
+          type: string
+          format: date-time
+          title: Expected End At
+        weather:
+          anyOf:
+          - $ref: '#/components/schemas/WeatherOut'
+          - type: 'null'
+        server_time:
+          type: string
+          format: date-time
+          title: Server Time
+      type: object
+      required:
+      - day
+      - tickets
+      - next_ticket_id
+      - expected_end_at
+      - weather
+      - server_time
+      title: QueueOut
+    ReadIn:
+      properties:
+        ids:
+          anyOf:
+          - items:
+              type: integer
+            type: array
+            maxItems: 200
+          - type: 'null'
+          title: Ids
+          description: 'Vide : tout marquer comme lu'
+      additionalProperties: false
+      type: object
+      title: ReadIn
+    ReasonIn:
+      properties:
+        motif:
+          $ref: '#/components/schemas/Motif'
+        symptoms:
+          items:
+            type: string
+            pattern: ^[A-Z_]{3,40}$
+          type: array
+          maxItems: 10
+          title: Symptoms
+          description: Codes de GET /symptoms
+          default: []
+        intensity:
+          anyOf:
+          - $ref: '#/components/schemas/Intensity'
+          - type: 'null'
+        description:
+          anyOf:
+          - type: string
+            maxLength: 500
+            minLength: 3
+          - type: 'null'
+          title: Description
+          description: Facultatif si un symptôme est choisi
+      additionalProperties: false
+      type: object
+      required:
+      - motif
+      title: ReasonIn
+      description: Ce qui amène le patient. Sert à trouver les heures assez longues.
+    RegisterIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: Password
+        first_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Last Name
+        phone:
+          type: string
+          pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          title: Phone
+        commune_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Commune Id
+        birth_date:
+          type: string
+          format: date
+          title: Birth Date
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      - first_name
+      - last_name
+      - phone
+      - birth_date
+      title: RegisterIn
+    RequestOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        ticket_id:
+          type: integer
+          title: Ticket Id
+        number:
+          type: integer
+          title: Number
+        patient_name:
+          type: string
+          title: Patient Name
+        status:
+          $ref: '#/components/schemas/ExchangeStatus'
+        can_record:
+          type: boolean
+          title: Can Record
+          description: Le cabinet peut noter une réponse donnée de vive voix
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - id
+      - ticket_id
+      - number
+      - patient_name
+      - status
+      - can_record
+      - expires_at
+      title: RequestOut
+      description: Question posée à un patient de devant, et sa réponse.
+    RiskLevel:
+      type: string
+      enum:
+      - NOUVEAU
+      - FIABLE
+      - A_SURVEILLER
+      - ELEVE
+      title: RiskLevel
+    RiskOut:
+      properties:
+        level:
+          $ref: '#/components/schemas/RiskLevel'
+        score:
+          type: integer
+          title: Score
+          description: Probabilité d'absence, en pour cent
+        reasons:
+          items:
+            $ref: '#/components/schemas/RiskReasonOut'
+          type: array
+          title: Reasons
+      type: object
+      required:
+      - level
+      - score
+      - reasons
+      title: RiskOut
+    RiskReasonOut:
+      properties:
+        code:
+          type: string
+          title: Code
+          description: HABITUEL, ABSENCES, CANICULE, METEO_AGE, EN_ROUTE…
+        points:
+          type: integer
+          title: Points
+          description: Points de pourcentage ajoutés ou retirés
+        value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Value
+      type: object
+      required:
+      - code
+      - points
+      - value
+      title: RiskReasonOut
+    Roads:
+      type: string
+      enum:
+      - FLUIDES
+      - CHARGEES
+      - COUPEES
+      title: Roads
+    Role:
+      type: string
+      enum:
+      - PATIENT
+      - SECRETAIRE
+      - MEDECIN
+      title: Role
+    SecretaryRegisterIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: Password
+        first_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: First Name
+        last_name:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Last Name
+        phone:
+          type: string
+          pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          title: Phone
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      - first_name
+      - last_name
+      - phone
+      title: SecretaryRegisterIn
+    SessionOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          const: bearer
+          title: Token Type
+          default: bearer
+        user:
+          $ref: '#/components/schemas/UserOut'
+      type: object
+      required:
+      - access_token
+      - user
+      title: SessionOut
+    SeverityLevel:
+      type: string
+      enum:
+      - A_LIRE
+      - FAIBLE
+      - MOYENNE
+      - FORTE
+      title: SeverityLevel
+    SeverityOut:
+      properties:
+        level:
+          $ref: '#/components/schemas/SeverityLevel'
+        score:
+          type: integer
+          title: Score
+        danger:
+          type: boolean
+          title: Danger
+        reasons:
+          items:
+            $ref: '#/components/schemas/SeverityReasonOut'
+          type: array
+          title: Reasons
+      type: object
+      required:
+      - level
+      - score
+      - danger
+      - reasons
+      title: SeverityOut
+      description: 'Gravité sur 100 : symptômes cochés, texte et profil. Aide au tri, pas un diagnostic.'
+    SeverityReasonOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        points:
+          type: integer
+          title: Points
+        source:
+          type: string
+          enum:
+          - CHOISI
+          - LU
+          - PROFIL
+          title: Source
+          description: Coché par le patient, lu par l'IA dans son texte, ou tiré de son profil
+      type: object
+      required:
+      - code
+      - points
+      - source
+      title: SeverityReasonOut
+    SignalIn:
+      properties:
+        signal:
+          $ref: '#/components/schemas/DoctorSignal'
+      additionalProperties: false
+      type: object
+      required:
+      - signal
+      title: SignalIn
+      description: 'FINI : j''ai fini avec ce patient. PRET : je peux recevoir le suivant.'
+    SpecialtyOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        code:
+          type: string
+          title: Code
+        family:
+          type: string
+          title: Family
+        name_fr:
+          type: string
+          title: Name Fr
+        name_ar:
+          type: string
+          title: Name Ar
+        control_minutes:
+          type: integer
+          title: Control Minutes
+        consultation_minutes:
+          type: integer
+          title: Consultation Minutes
+      type: object
+      required:
+      - id
+      - code
+      - family
+      - name_fr
+      - name_ar
+      - control_minutes
+      - consultation_minutes
+      title: SpecialtyOut
+    StaffMember:
+      properties:
+        id:
+          type: integer
+          title: Id
+        full_name:
+          type: string
+          title: Full Name
+        specialty:
+          anyOf:
+          - $ref: '#/components/schemas/SpecialtyOut'
+          - type: 'null'
+      type: object
+      required:
+      - id
+      - full_name
+      - specialty
+      title: StaffMember
+    StaffTicketOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        day_id:
+          type: integer
+          title: Day Id
+        number:
+          type: integer
+          title: Number
+        patient_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Patient Id
+        patient_name:
+          type: string
+          title: Patient Name
+        patient_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Patient Phone
+        motif:
+          $ref: '#/components/schemas/Motif'
+        urgency:
+          $ref: '#/components/schemas/UrgencyStatus'
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        symptoms:
+          items:
+            $ref: '#/components/schemas/SymptomOut'
+          type: array
+          title: Symptoms
+        intensity:
+          anyOf:
+          - $ref: '#/components/schemas/Intensity'
+          - type: 'null'
+        has_vehicle:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Has Vehicle
+        priority:
+          type: boolean
+          title: Priority
+          description: 'Danger immédiat : passe sans attendre l''accord des autres'
+        requests:
+          items:
+            $ref: '#/components/schemas/RequestOut'
+          type: array
+          title: Requests
+          description: 'Urgence : réponses des patients de devant'
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        severity:
+          anyOf:
+          - $ref: '#/components/schemas/SeverityOut'
+          - type: 'null'
+          description: null sans symptôme ni description
+        exchange:
+          anyOf:
+          - type: string
+            enum:
+            - CEDER
+            - AVANCER
+          - type: 'null'
+          title: Exchange
+          description: Un échange attend la réponse du patient de devant
+        state:
+          $ref: '#/components/schemas/TicketState'
+        absence_reason:
+          anyOf:
+          - $ref: '#/components/schemas/AbsenceReason'
+          - type: 'null'
+        absence_excused:
+          type: boolean
+          title: Absence Excused
+        duration_minutes:
+          type: integer
+          title: Duration Minutes
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        planned_at:
+          type: string
+          format: date-time
+          title: Planned At
+        on_the_way_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: On The Way At
+        arrived_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Arrived At
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Verified At
+        verified_by:
+          anyOf:
+          - $ref: '#/components/schemas/VerifiedBy'
+          - type: 'null'
+        called_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Called At
+        started_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Started At
+        finished_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Finished At
+        people_ahead:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: People Ahead
+        estimated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Estimated At
+        initial_estimate_at:
+          type: string
+          format: date-time
+          title: Initial Estimate At
+        previous_ticket_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Previous Ticket Id
+        risk:
+          anyOf:
+          - $ref: '#/components/schemas/RiskOut'
+          - type: 'null'
+          description: null si désactivé, sans compte, ou ticket terminé
+      type: object
+      required:
+      - id
+      - day_id
+      - number
+      - patient_id
+      - patient_name
+      - patient_phone
+      - motif
+      - urgency
+      - description
+      - symptoms
+      - intensity
+      - has_vehicle
+      - priority
+      - requests
+      - photo_at
+      - severity
+      - exchange
+      - state
+      - absence_reason
+      - absence_excused
+      - duration_minutes
+      - created_at
+      - planned_at
+      - on_the_way_at
+      - arrived_at
+      - verified_at
+      - verified_by
+      - called_at
+      - started_at
+      - finished_at
+      - people_ahead
+      - estimated_at
+      - initial_estimate_at
+      - previous_ticket_id
+      - risk
+      title: StaffTicketOut
+    StatsOut:
+      properties:
+        total:
+          type: integer
+          title: Total
+        served:
+          type: integer
+          title: Served
+        waiting:
+          type: integer
+          title: Waiting
+        absent:
+          type: integer
+          title: Absent
+        cancelled:
+          type: integer
+          title: Cancelled
+        average_wait_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Wait Minutes
+          description: De l'arrivée au cabinet à la consultation
+        average_consultation_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Average Consultation Minutes
+        planned_consultation_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Planned Consultation Minutes
+        queue_evolution:
+          items:
+            $ref: '#/components/schemas/HourPoint'
+          type: array
+          title: Queue Evolution
+      type: object
+      required:
+      - total
+      - served
+      - waiting
+      - absent
+      - cancelled
+      - average_wait_minutes
+      - average_consultation_minutes
+      - planned_consultation_minutes
+      - queue_evolution
+      title: StatsOut
+      description: 'Calculé depuis les tickets réels. null : pas encore de donnée.'
+    SymptomOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        motif:
+          $ref: '#/components/schemas/Motif'
+          description: 'CONSULTATION ou CONTROLE : la liste où il apparaît'
+        danger:
+          type: boolean
+          title: Danger
+        name_fr:
+          type: string
+          title: Name Fr
+        name_en:
+          type: string
+          title: Name En
+        name_ar:
+          type: string
+          title: Name Ar
+      type: object
+      required:
+      - code
+      - motif
+      - danger
+      - name_fr
+      - name_en
+      - name_ar
+      title: SymptomOut
+      description: Symptôme à cocher. Les points ne sont pas montrés au patient.
+    Team:
+      type: string
+      enum:
+      - COMPLETE
+      - REDUITE
+      title: Team
+    TicketDetailOut:
+      properties:
+        ticket:
+          $ref: '#/components/schemas/StaffTicketOut'
+        events:
+          items:
+            $ref: '#/components/schemas/EventOut'
+          type: array
+          title: Events
+        commune:
+          anyOf:
+          - $ref: '#/components/schemas/CommuneOut'
+          - type: 'null'
+        age:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Age
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        files:
+          items:
+            $ref: '#/components/schemas/FileOut'
+          type: array
+          title: Files
+        honoured_visits:
+          type: integer
+          title: Honoured Visits
+        missed_visits:
+          type: integer
+          title: Missed Visits
+      type: object
+      required:
+      - ticket
+      - events
+      - commune
+      - age
+      - photo_at
+      - files
+      - honoured_visits
+      - missed_visits
+      title: TicketDetailOut
+    TicketIn:
+      properties:
+        motif:
+          $ref: '#/components/schemas/Motif'
+        symptoms:
+          items:
+            type: string
+            pattern: ^[A-Z_]{3,40}$
+          type: array
+          maxItems: 10
+          title: Symptoms
+          description: Codes de GET /symptoms
+          default: []
+        intensity:
+          anyOf:
+          - $ref: '#/components/schemas/Intensity'
+          - type: 'null'
+        description:
+          anyOf:
+          - type: string
+            maxLength: 500
+            minLength: 3
+          - type: 'null'
+          title: Description
+          description: Facultatif si un symptôme est choisi
+        doctor_id:
+          type: integer
+          title: Doctor Id
+        at:
+          type: string
+          format: date-time
+          title: At
+          description: Heure choisie dans l'agenda du médecin
+        has_vehicle:
+          type: boolean
+          title: Has Vehicle
+        overlap_ok:
+          type: boolean
+          title: Overlap Ok
+          description: Le patient sait qu'il a déjà un ticket à la même heure
+          default: false
+        danger_checked:
+          type: boolean
+          title: Danger Checked
+          description: Le patient a lu les numéros de secours et dit ne pas être en danger
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - motif
+      - doctor_id
+      - at
+      - has_vehicle
+      title: TicketIn
+    TicketState:
+      type: string
+      enum:
+      - EN_ATTENTE
+      - APPELE
+      - EN_CONSULTATION
+      - TERMINE
+      - ABSENT
+      title: TicketState
+    TransitionIn:
+      properties:
+        to:
+          type: string
+          enum:
+          - EN_CONSULTATION
+          - TERMINE
+          - ABSENT
+          title: To
+        excused:
+          type: boolean
+          title: Excused
+          description: 'Absence justifiée : elle ne compte pas dans le risque'
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - to
+      title: TransitionIn
+    Transport:
+      type: string
+      enum:
+      - NORMAUX
+      - PERTURBES
+      - GREVE
+      title: Transport
+    TravelOut:
+      properties:
+        minutes:
+          type: integer
+          title: Minutes
+          description: Trajet normal
+        extra_minutes:
+          type: integer
+          title: Extra Minutes
+          description: Ajouté à cause des conditions du jour
+        reasons:
+          items:
+            type: string
+          type: array
+          title: Reasons
+          description: 'Conditions qui rallongent : PLUIE, GREVE…'
+        km:
+          type: number
+          title: Km
+        approximate:
+          type: boolean
+          title: Approximate
+      type: object
+      required:
+      - minutes
+      - extra_minutes
+      - reasons
+      - km
+      - approximate
+      title: TravelOut
+    UrgencyDecision:
+      type: string
+      enum:
+      - ACCORD
+      - IMMEDIATE
+      - REFUS
+      title: UrgencyDecision
+    UrgencyIn:
+      properties:
+        decision:
+          $ref: '#/components/schemas/UrgencyDecision'
+      additionalProperties: false
+      type: object
+      required:
+      - decision
+      title: UrgencyIn
+    UrgencyStatus:
+      type: string
+      enum:
+      - AUCUNE
+      - A_VALIDER
+      - VALIDEE
+      - REFUSEE
+      title: UrgencyStatus
+      description: Une urgence déclarée par le patient ne compte qu'une fois validée par le cabinet.
+    UserOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        email:
+          type: string
+          title: Email
+        role:
+          $ref: '#/components/schemas/Role'
+        first_name:
+          type: string
+          title: First Name
+        last_name:
+          type: string
+          title: Last Name
+        full_name:
+          type: string
+          title: Full Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        photo_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Photo At
+        commune:
+          anyOf:
+          - $ref: '#/components/schemas/CommuneOut'
+          - type: 'null'
+        birth_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Birth Date
+        practice:
+          anyOf:
+          - $ref: '#/components/schemas/PracticeOut'
+          - type: 'null'
+        specialty:
+          anyOf:
+          - $ref: '#/components/schemas/SpecialtyOut'
+          - type: 'null'
+        verified:
+          type: boolean
+          title: Verified
+          description: Médecin contrôlé par l'équipe DZ-MedQueue
+          default: false
+      type: object
+      required:
+      - id
+      - email
+      - role
+      - first_name
+      - last_name
+      - full_name
+      - phone
+      - photo_at
+      title: UserOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VerifiedBy:
+      type: string
+      enum:
+      - QR_CODE
+      - CARTE
+      - ACCUEIL
+      title: VerifiedBy
+      description: Comment l'accueil a su que c'était la bonne personne.
+    VisitOut:
+      properties:
+        ticket_id:
+          type: integer
+          title: Ticket Id
+        doctor_name:
+          type: string
+          title: Doctor Name
+        motif:
+          $ref: '#/components/schemas/Motif'
+        urgency:
+          $ref: '#/components/schemas/UrgencyStatus'
+        state:
+          $ref: '#/components/schemas/TicketState'
+        absence_reason:
+          anyOf:
+          - $ref: '#/components/schemas/AbsenceReason'
+          - type: 'null'
+        absence_excused:
+          type: boolean
+          title: Absence Excused
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        symptoms:
+          items:
+            $ref: '#/components/schemas/SymptomOut'
+          type: array
+          title: Symptoms
+        severity:
+          anyOf:
+          - $ref: '#/components/schemas/SeverityLevel'
+          - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        wait_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Wait Minutes
+        consultation_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Consultation Minutes
+        file_count:
+          type: integer
+          title: File Count
+      type: object
+      required:
+      - ticket_id
+      - doctor_name
+      - motif
+      - urgency
+      - state
+      - absence_reason
+      - absence_excused
+      - description
+      - symptoms
+      - severity
+      - created_at
+      - wait_minutes
+      - consultation_minutes
+      - file_count
+      title: VisitOut
+    WalkInIn:
+      properties:
+        patient_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Patient Id
+        patient_name:
+          anyOf:
+          - type: string
+            maxLength: 120
+            minLength: 2
+          - type: 'null'
+          title: Patient Name
+        patient_phone:
+          anyOf:
+          - type: string
+            pattern: ^(0|\+213)[2-7][0-9]{7,8}$
+          - type: 'null'
+          title: Patient Phone
+        motif:
+          $ref: '#/components/schemas/Motif'
+        description:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Description
+        symptoms:
+          items:
+            type: string
+            pattern: ^[A-Z_]{3,40}$
+          type: array
+          maxItems: 10
+          title: Symptoms
+          default: []
+        intensity:
+          anyOf:
+          - $ref: '#/components/schemas/Intensity'
+          - type: 'null'
+        arrived:
+          type: boolean
+          title: Arrived
+          default: true
+        immediate:
+          type: boolean
+          title: Immediate
+          description: 'Urgence vitale : passe sans demander aux autres'
+          default: false
+      additionalProperties: false
+      type: object
+      required:
+      - motif
+      title: WalkInIn
+      description: 'Ticket créé au cabinet : pour un patient connu, ou pour une personne sans compte.'
+    Weather:
+      type: string
+      enum:
+      - SOLEIL
+      - NUAGES
+      - PLUIE
+      - ORAGE
+      - NEIGE
+      - BROUILLARD
+      - VENT
+      - SABLE
+      - CANICULE
+      title: Weather
+    WeatherOut:
+      properties:
+        weather:
+          $ref: '#/components/schemas/Weather'
+        temperature:
+          type: number
+          title: Temperature
+        rain_mm:
+          type: number
+          title: Rain Mm
+      type: object
+      required:
+      - weather
+      - temperature
+      - rain_mm
+      title: WeatherOut
+    WeekDayOut:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        status:
+          $ref: '#/components/schemas/DayStatus'
+        day_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Day Id
+        opened:
+          type: boolean
+          title: Opened
+          description: Journée déjà ouverte par la secrétaire
+        starts_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Starts At
+        ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ends At
+        booked:
+          type: integer
+          title: Booked
+          description: Patients attendus ce jour-là
+        free:
+          type: integer
+          title: Free
+          description: Consultations encore possibles
+        closed_by_hand:
+          type: boolean
+          title: Closed By Hand
+          description: Fermeture exceptionnelle, qui peut être annulée
+        request:
+          anyOf:
+          - $ref: '#/components/schemas/WeekRequest'
+          - type: 'null'
+      type: object
+      required:
+      - day
+      - status
+      - day_id
+      - opened
+      - starts_at
+      - ends_at
+      - booked
+      - free
+      - closed_by_hand
+      - request
+      title: WeekDayOut
+    WeekIn:
+      properties:
+        hours:
+          items:
+            $ref: '#/components/schemas/WeekdayIn'
+          type: array
+          title: Hours
+          description: 'Jours absents de la liste : fermés'
+      additionalProperties: false
+      type: object
+      required:
+      - hours
+      title: WeekIn
+    WeekOut:
+      properties:
+        doctor:
+          $ref: '#/components/schemas/StaffMember'
+        hours:
+          items:
+            $ref: '#/components/schemas/WeekdayOut'
+          type: array
+          title: Hours
+        days:
+          items:
+            $ref: '#/components/schemas/WeekDayOut'
+          type: array
+          title: Days
+      type: object
+      required:
+      - doctor
+      - hours
+      - days
+      title: WeekOut
+    WeekRequest:
+      properties:
+        id:
+          type: integer
+          title: Id
+        status:
+          $ref: '#/components/schemas/LinkStatus'
+        opens:
+          type: string
+          format: time
+          title: Opens
+        closes:
+          type: string
+          format: time
+          title: Closes
+        asked_by:
+          type: string
+          title: Asked By
+      type: object
+      required:
+      - id
+      - status
+      - opens
+      - closes
+      - asked_by
+      title: WeekRequest
+      description: Demande d'ouverture d'un vendredi ou d'un samedi.
+    WeekdayIn:
+      properties:
+        opens:
+          type: string
+          format: time
+          title: Opens
+        closes:
+          type: string
+          format: time
+          title: Closes
+        pause_at:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Pause At
+        pause_minutes:
+          anyOf:
+          - type: integer
+            maximum: 180.0
+            minimum: 5.0
+          - type: 'null'
+          title: Pause Minutes
+        weekday:
+          type: integer
+          enum:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 6
+          title: Weekday
+          description: '0 : lundi. Vendredi et samedi : non'
+      additionalProperties: false
+      type: object
+      required:
+      - opens
+      - closes
+      - weekday
+      title: WeekdayIn
+    WeekdayOut:
+      properties:
+        weekday:
+          type: integer
+          title: Weekday
+        opens:
+          type: string
+          format: time
+          title: Opens
+        closes:
+          type: string
+          format: time
+          title: Closes
+        pause_at:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Pause At
+        pause_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Pause Minutes
+      type: object
+      required:
+      - weekday
+      - opens
+      - closes
+      - pause_at
+      - pause_minutes
+      title: WeekdayOut
+    WilayaOut:
+      properties:
+        code:
+          type: integer
+          title: Code
+        name_fr:
+          type: string
+          title: Name Fr
+        name_ar:
+          type: string
+          title: Name Ar
+      type: object
+      required:
+      - code
+      - name_fr
+      - name_ar
+      title: WilayaOut
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

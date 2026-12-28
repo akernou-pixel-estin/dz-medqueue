@@ -1,0 +1,9 @@
+{
+  "name": "DZ-MedQueue",
+  "short_name": "DZ-MedQueue",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F6F5",
+  "theme_color": "#123A40",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <mask id="sortie"><rect width="1024" height="1024" fill="#fff"/><circle cx="791" cy="791" r="160" fill="#000"/></mask>
+  <g mask="url(#sortie)">
+    <circle cx="501" cy="501" r="330" fill="none" stroke="#F6F4EF" stroke-width="112"/>
+    <path fill="#4E9C8F" d="M263.2 491A238 238 0 1 0 738.8 491Z"/>
+  </g>
+  <circle cx="791" cy="791" r="118" fill="#F2A93B"/>
+</svg>

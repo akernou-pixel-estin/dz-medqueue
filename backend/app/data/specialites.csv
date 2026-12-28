@@ -1,0 +1,57 @@
+code;famille;nom_fr;nom_ar;duree_controle;duree_consultation
+GENERALISTE;GENERALE;Médecine générale;الطب العام;10;20
+MEDECINE_INTERNE;GENERALE;Médecine interne;الطب الداخلي;15;30
+GERIATRIE;GENERALE;Gériatrie;طب المسنين;15;30
+MEDECINE_TRAVAIL;GENERALE;Médecine du travail;طب العمل;10;20
+MEDECINE_SPORT;GENERALE;Médecine du sport;الطب الرياضي;10;20
+MEDECINE_URGENCE;GENERALE;Médecine d'urgence;طب الاستعجالات;10;20
+MEDECINE_LEGALE;GENERALE;Médecine légale;الطب الشرعي;15;30
+EPIDEMIOLOGIE;GENERALE;Épidémiologie et prévention;علم الأوبئة والوقاية;10;20
+INFECTIOLOGIE;GENERALE;Maladies infectieuses;الأمراض المعدية;15;25
+ALLERGOLOGIE;GENERALE;Allergologie;أمراض الحساسية;15;30
+NUTRITION;GENERALE;Nutrition;التغذية;15;30
+ANESTHESIE;GENERALE;Anesthésie-réanimation;التخدير والإنعاش;10;20
+CARDIOLOGIE;COEUR;Cardiologie;أمراض القلب;15;30
+ANGIOLOGIE;COEUR;Angiologie;أمراض الأوعية;15;30
+PNEUMOLOGIE;COEUR;Pneumologie;أمراض الرئة;15;25
+PEDIATRIE;FEMME_ENFANT;Pédiatrie;طب الأطفال;10;20
+NEONATOLOGIE;FEMME_ENFANT;Néonatologie;طب حديثي الولادة;15;25
+GYNECOLOGIE;FEMME_ENFANT;Gynécologie-obstétrique;أمراض النساء والتوليد;15;25
+FERTILITE;FEMME_ENFANT;Médecine de la reproduction;طب الإنجاب;15;30
+GASTRO;VENTRE;Gastro-entérologie;أمراض الجهاز الهضمي;15;25
+ENDOCRINOLOGIE;VENTRE;Endocrinologie-diabétologie;أمراض الغدد والسكري;15;25
+NEPHROLOGIE;VENTRE;Néphrologie;أمراض الكلى;15;25
+UROLOGIE;VENTRE;Urologie;جراحة المسالك البولية;15;25
+HEMATOLOGIE;VENTRE;Hématologie;أمراض الدم;15;30
+ONCOLOGIE;VENTRE;Oncologie médicale;طب الأورام;20;40
+RADIOTHERAPIE;VENTRE;Radiothérapie;العلاج الإشعاعي;15;30
+OPHTALMOLOGIE;TETE;Ophtalmologie;طب العيون;10;20
+ORL;TETE;ORL;الأنف والأذن والحنجرة;10;20
+NEUROLOGIE;TETE;Neurologie;أمراض الأعصاب;15;30
+PSYCHIATRIE;TETE;Psychiatrie;الطب النفسي;20;40
+PEDOPSYCHIATRIE;TETE;Pédopsychiatrie;الطب النفسي للأطفال;20;45
+ORTHOPEDIE;OS_PEAU;Orthopédie-traumatologie;جراحة العظام;10;20
+RHUMATOLOGIE;OS_PEAU;Rhumatologie;أمراض المفاصل;15;25
+REEDUCATION;OS_PEAU;Rééducation fonctionnelle;إعادة التأهيل الوظيفي;15;30
+DERMATOLOGIE;OS_PEAU;Dermatologie;الأمراض الجلدية;10;15
+CHIRURGIE_GENERALE;CHIRURGIE;Chirurgie générale;الجراحة العامة;10;20
+CHIRURGIE_PEDIATRIQUE;CHIRURGIE;Chirurgie pédiatrique;جراحة الأطفال;10;25
+CHIRURGIE_CARDIAQUE;CHIRURGIE;Chirurgie cardiaque;جراحة القلب;15;30
+CHIRURGIE_VASCULAIRE;CHIRURGIE;Chirurgie vasculaire;جراحة الأوعية;15;25
+CHIRURGIE_THORACIQUE;CHIRURGIE;Chirurgie thoracique;جراحة الصدر;15;25
+NEUROCHIRURGIE;CHIRURGIE;Neurochirurgie;جراحة الأعصاب;15;30
+CHIRURGIE_PLASTIQUE;CHIRURGIE;Chirurgie plastique;الجراحة التجميلية;15;30
+CHIRURGIE_MAXILLO;CHIRURGIE;Chirurgie maxillo-faciale;جراحة الوجه والفكين;10;25
+DENTISTE;DENTS;Médecine dentaire;طب الأسنان;15;30
+ORTHODONTIE;DENTS;Orthodontie;تقويم الأسنان;15;30
+PARODONTOLOGIE;DENTS;Parodontologie;أمراض اللثة;15;30
+ODONTOLOGIE;DENTS;Odontologie conservatrice;علاج الأسنان التحفظي;20;40
+PROTHESE_DENTAIRE;DENTS;Prothèse dentaire;تركيبات الأسنان;20;40
+CHIRURGIE_ORALE;DENTS;Pathologie et chirurgie buccales;أمراض وجراحة الفم;15;30
+RADIOLOGIE;EXAMENS;Radiologie et imagerie;الأشعة والتصوير الطبي;10;20
+MEDECINE_NUCLEAIRE;EXAMENS;Médecine nucléaire;الطب النووي;15;30
+BIOLOGIE;EXAMENS;Biologie médicale;البيولوجيا الطبية;5;10
+MICROBIOLOGIE;EXAMENS;Microbiologie;علم الأحياء الدقيقة;5;10
+ANATOMOPATHOLOGIE;EXAMENS;Anatomie pathologique;التشريح المرضي;10;15
+EXPLORATION;EXAMENS;Exploration fonctionnelle;الاستكشاف الوظيفي;15;30
+TRANSFUSION;EXAMENS;Transfusion sanguine;نقل الدم;10;20

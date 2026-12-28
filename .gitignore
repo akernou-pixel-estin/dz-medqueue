@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+studio/reports/
+__pycache__/
+studio/.pgdata/
+.venv/
+.pytest_cache/
+.ruff_cache/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.env.*
+!.env.example
+
+# Essais et originaux gardés sur le poste
+/demo/
+/exemple/
+/les images/
+/studio/demo-test.mjs

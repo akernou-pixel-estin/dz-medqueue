@@ -1,0 +1,471 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/readex-pro';
+
+/* Jetons de design. Voir docs/design/DESIGN.md. Les valeurs changent avec le mode nuit. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --ground: #e4eee9;
+  --sheet: #ffffff;
+  --tint: #d6e9e2;
+  --line: #c6d6d0;
+  --ink: #10262a;
+  --ink-2: #435758;
+  --brand: #0c6a68;
+  --brand-deep: #084f4e;
+  --on-brand: #ffffff;
+  --brand-ink: #0a5e5c;
+  --night: #123a40;
+  --night-2: #1d4d54;
+  --on-night: #ffffff;
+  --on-night-2: #cfe3dd;
+  /* La touche claire du logo : points, compteurs, choix en cours. */
+  --mint: #72c792;
+  --on-mint: #00301c;
+  --logo: #024228;
+  --logo-2: #72c792;
+  --alert: #b23322;
+  /* Graphiques : contrôlés pour les daltoniens, de jour et de nuit. */
+  --chart-came: #008a6c;
+  --chart-missed: #c4452f;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0d1a1d;
+  --sheet: #17292d;
+  --tint: #20403f;
+  --line: #34494d;
+  --ink: #ebf3f0;
+  --ink-2: #aec1bd;
+  --brand: #45bdae;
+  --brand-deep: #63cfc1;
+  --on-brand: #04201d;
+  --brand-ink: #76d6c9;
+  --night: #0a2f35;
+  --night-2: #14444b;
+  --alert: #e9806d;
+  --logo: #ffffff;
+  --logo-2: #ffffff;
+  --chart-came: #2fa393;
+  --chart-missed: #d9634d;
+}
+
+/* Une teinte se pose avec data-tone. Tout ce qui est dedans prend sa couleur. */
+:root,
+[data-tone] {
+  --tone: var(--tone-base);
+  --tone-soft: color-mix(in oklab, var(--tone-base) 19%, var(--sheet));
+  --tone-line: color-mix(in oklab, var(--tone-base) 45%, var(--sheet));
+  --tone-ink: color-mix(in oklab, var(--tone-base) 82%, black);
+  --on-tone: #ffffff;
+}
+:root[data-theme='dark'],
+[data-theme='dark'] [data-tone] {
+  --tone-soft: color-mix(in oklab, var(--tone-base) 30%, var(--sheet));
+  --tone-ink: color-mix(in oklab, var(--tone-base) 38%, white);
+}
+:root {
+  --tone-base: #0c6a68;
+}
+/* États */
+[data-tone='brand'] {
+  --tone-base: #0c6a68;
+}
+[data-tone='leaf'] {
+  --tone-base: #2a7a4b;
+}
+[data-tone='sky'] {
+  --tone-base: #2b5fb0;
+}
+[data-tone='alert'] {
+  --tone-base: #b23322;
+}
+[data-tone='mute'] {
+  --tone-base: #5a686b;
+}
+[data-tone='mint'] {
+  --tone-base: #72c792;
+  --on-tone: #00301c;
+}
+:root:not([data-theme='dark']) [data-tone='mint'] {
+  --tone-soft: color-mix(in oklab, var(--tone-base) 28%, var(--sheet));
+  --tone-ink: #0b5535;
+}
+/* Niveau moyen d'une échelle vert, orange, rouge. Rien d'autre. */
+[data-tone='sun'] {
+  --tone-base: #f2a93b;
+  --on-tone: #2a1b00;
+}
+:root:not([data-theme='dark']) [data-tone='sun'] {
+  --tone-soft: color-mix(in oklab, var(--tone-base) 28%, var(--sheet));
+  --tone-ink: #7a4700;
+}
+/* Familles de spécialités : comme les lignes peintes au sol d'un hôpital. */
+[data-tone='GENERALE'] {
+  --tone-base: #0c7a70;
+}
+[data-tone='COEUR'] {
+  --tone-base: #c0304a;
+}
+[data-tone='FEMME_ENFANT'] {
+  --tone-base: #b0408a;
+}
+[data-tone='VENTRE'] {
+  --tone-base: #b4560a;
+}
+[data-tone='TETE'] {
+  --tone-base: #3560b8;
+}
+[data-tone='OS_PEAU'] {
+  --tone-base: #7d6512;
+}
+[data-tone='CHIRURGIE'] {
+  --tone-base: #3b7a36;
+}
+[data-tone='DENTS'] {
+  --tone-base: #0a7296;
+}
+[data-tone='EXAMENS'] {
+  --tone-base: #5a6276;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-ground: var(--ground);
+  --color-sheet: var(--sheet);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-on-night: var(--on-night);
+  --color-on-night-2: var(--on-night-2);
+  --color-mint: var(--mint);
+  --color-on-mint: var(--on-mint);
+  --color-logo: var(--logo);
+  --color-logo-2: var(--logo-2);
+  --color-came: var(--chart-came);
+  --color-missed: var(--chart-missed);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-line: var(--tone-line);
+  --color-tone-ink: var(--tone-ink);
+  --color-on-tone: var(--on-tone);
+
+  --font-sans: 'Readex Pro Variable', system-ui, sans-serif;
+  --text-*: initial;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.0625rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.1;
+  --text-4xl: 4rem;
+  --text-4xl--line-height: 1;
+
+  --radius-*: initial;
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-button: 15px;
+  --radius-sheet: 18px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-float: 0 16px 48px -12px rgb(6 28 32 / 0.38);
+}
+
+@layer base {
+  html {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--reading-size, 100%);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-weight: 350;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-weight: 550;
+  }
+  button:not(:disabled),
+  summary,
+  label:has(input[type='radio'], input[type='checkbox']) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-mint);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-night);
+  }
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Une heure ou un téléphone se lit de gauche à droite, même en arabe. */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  dialog::backdrop {
+    background: rgb(6 28 32 / 0.6);
+  }
+}
+
+/* Mode simple : on garde la réponse et l'action, en plus grand. */
+[data-simple] .extra {
+  display: none !important;
+}
+
+/*
+ * La matière « verre ». Un reflet en haut, une lumière au bord, et ce qui est derrière se devine.
+ * Sans flou possible, ou si la personne demande moins de transparence, la surface devient pleine.
+ */
+@utility glass {
+  background-color: color-mix(in oklab, var(--sheet) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--shine, 0.95)),
+    inset 0 0 0 1px color-mix(in oklab, var(--ink) 16%, transparent),
+    inset 0 -8px 14px -10px color-mix(in oklab, var(--brand) 38%, transparent),
+    0 10px 28px -14px rgb(6 28 32 / 0.45);
+}
+@utility glass-night {
+  background-color: color-mix(in oklab, var(--night) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 -10px 18px -12px rgb(255 255 255 / 0.3),
+    0 14px 36px -14px rgb(6 28 32 / 0.6);
+}
+[data-theme='dark'] {
+  --shine: 0.16;
+}
+/* Verre teinté : la couleur du bouton, un reflet, et une lumière qui passe au survol. */
+@utility glossy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    inset 0 -10px 16px -10px rgb(255 255 255 / 0.4),
+    0 8px 18px -10px rgb(6 28 32 / 0.6);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  &::before {
+    inset: 1px 1px 45%;
+    border-radius: inherit;
+    background: linear-gradient(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1) 60%, transparent);
+  }
+  &::after {
+    inset: 0 auto 0 0;
+    width: 38%;
+    translate: -160%;
+    rotate: 14deg;
+    scale: 1 2.4;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.32), transparent);
+  }
+  &:hover::after {
+    translate: 430%;
+    transition: translate 0.75s ease-out;
+  }
+  &:disabled::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: var(--sheet);
+  }
+  .glass-night {
+    background-color: var(--night);
+  }
+}
+/* Ce qui glisse vers son nouveau choix, avec un petit élan. */
+@utility slide {
+  transition:
+    inset-inline-start 0.42s cubic-bezier(0.3, 1.45, 0.5, 1),
+    inset-inline-end 0.42s cubic-bezier(0.3, 1.45, 0.5, 1),
+    background-color 0.3s;
+}
+/* Une photo qui se fond dans la page : elle disparaît vers le formulaire, ou vers le bas. */
+@utility melt-end {
+  mask-image: linear-gradient(to right, #000 48%, rgb(0 0 0 / 0.55) 74%, transparent);
+  [dir='rtl'] & {
+    mask-image: linear-gradient(to left, #000 48%, rgb(0 0 0 / 0.55) 74%, transparent);
+  }
+}
+@utility melt-down {
+  mask-image: linear-gradient(#000 64%, rgb(0 0 0 / 0.6) 82%, transparent);
+}
+/* Les bilans se dessinent : une colonne pousse, une barre avance, une personne arrive. */
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+@utility grow-up {
+  transform-origin: bottom;
+  animation: grow-up 0.75s cubic-bezier(0.25, 1.25, 0.4, 1) backwards;
+}
+@keyframes grow-along {
+  from {
+    transform: scaleX(0);
+  }
+}
+@utility grow-along {
+  transform-origin: left;
+  animation: grow-along 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  [dir='rtl'] & {
+    transform-origin: right;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@utility pop {
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+/* Le contenu qui vient de changer arrive de quelques pixels. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@utility arrive {
+  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+/* « Appelé » : la lampe s'allume et s'éteint doucement. */
+@keyframes lamp {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--tone) 35%, transparent);
+  }
+}
+@utility lamp {
+  animation: lamp 2.4s ease-in-out infinite;
+}
+
+/* La file du patient : une lumière passe de personne en personne, et sa place respire. */
+@keyframes turn {
+  0%,
+  45%,
+  to {
+    opacity: 0.45;
+    scale: 1;
+  }
+  15% {
+    opacity: 1;
+    scale: 1.45;
+  }
+}
+@utility turn {
+  animation: turn 2.2s ease-in-out infinite;
+}
+@keyframes halo {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--tone) 70%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 11px transparent;
+  }
+}
+@utility halo {
+  animation: halo 1.6s ease-out infinite;
+}
+/* Le chiffre qui vient de changer. */
+@keyframes tick {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}
+@utility tick {
+  animation: tick 0.35s ease-out;
+}
+
+/* Repères de la carte. Zone tactile de 44 px autour d'un point plus petit. */
+.pin {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.pin::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border: 5px solid #ffffff;
+  border-radius: 50% 50% 50% 4px;
+  rotate: -45deg;
+  background: #7b898b;
+  box-shadow: 0 2px 6px rgb(6 28 32 / 0.5);
+}
+.pin-open::after {
+  background: var(--tone-base);
+}
+.pin-on::after {
+  width: 34px;
+  height: 34px;
+  border-color: var(--mint);
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-calm] *,
+[data-calm] *::before,
+[data-calm] *::after {
+  transition-duration: 0.01ms !important;
+  animation: none !important;
+}
+
+/* Un texte écrit en français dans la page arabe garde son sens de lecture, mais s'aligne avec le reste. */
+[dir='rtl'] :is(p, span)[dir='auto'] {
+  text-align: right;
+}

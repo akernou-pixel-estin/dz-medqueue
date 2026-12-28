@@ -1,0 +1,15 @@
+# Python 3.14 seulement : pysimstring, une dépendance facultative d'EDS-NLP, n'y est pas publiée.
+#   pip install -r requirements.txt -r requirements-py314.txt
+#   pip install --no-deps edsnlp==0.24.0
+spacy==3.8.21
+confit==0.13.1
+loguru==0.8.0
+pytz==2026.6
+regex==2026.12.19
+pandas==3.1.2
+pyarrow==27.0.0
+fsspec==2026.9.0
+dill==0.4.1
+toml==0.10.2
+tqdm==4.70.2
+xxhash==4.1.0
