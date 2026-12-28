@@ -19,10 +19,7 @@ Les comptes, les mots de passe et les secrets sont saisis par vous, jamais écri
 ## 2. API : Render
 
 1. *New > Blueprint*, choisissez le dépôt : Render lit `render.yaml`.
-2. Saisissez les trois valeurs demandées :
-   - `DATABASE_URL` : l'adresse Neon ;
-   - `JWT_SECRET` : sortie de `python -c "import secrets; print(secrets.token_urlsafe(48))"` ;
-   - `FRONTEND_ORIGINS` : `http://localhost:5190` pour l'instant (corrigé à l'étape 4).
+2. Saisissez `DATABASE_URL` : l'adresse Neon. `JWT_SECRET` est fabriqué par Render, `FRONTEND_ORIGINS` est dans `render.yaml`.
 3. Attendez la fin du déploiement. Les migrations s'exécutent au démarrage.
 4. Ouvrez `https://<service>.onrender.com/health`.
 
@@ -42,7 +39,7 @@ Elle est visible dans le navigateur : n'y mettez jamais de secret.
 
 ## 4. Relier les deux
 
-Dans Render, mettez `FRONTEND_ORIGINS` = adresse de production Vercel (`https://...vercel.app`), puis redéployez.
+Si l'adresse Vercel change : dans `render.yaml`, mettez `FRONTEND_ORIGINS` = adresse de production Vercel (`https://...vercel.app`), puis redéployez.
 Plusieurs adresses : séparées par des virgules. Les adresses d'aperçu Vercel ne sont pas autorisées.
 
 ## Variables
