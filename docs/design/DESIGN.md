@@ -57,7 +57,7 @@ Gravité et risque de ne pas venir ont la même forme : un nombre, un mot, puis 
 ## Couleurs
 Toutes sont des variables CSS dans `frontend/src/index.css`, avec une valeur de jour et une de nuit. Aucun composant n'écrit une couleur d'interface en dur, sauf dans les dessins et la carte.
 
-Logo : `logo/nouveau logo .png` est l'original choisi par l'équipe, redessiné en vectoriel (`logo/nouveau-logo-jour.svg`, `nouveau-logo-nuit.svg`). Deux verts le jour (#024228, #72C792), tout blanc en mode nuit et sur une photo. L'icône du téléphone (`icone.svg`) garde un fond blanc.
+Logo : l'original choisi par l'équipe a été redessiné en vectoriel (`logo/nouveau-logo-jour.svg`, `nouveau-logo-nuit.svg`). Deux verts le jour (#024228, #72C792), tout blanc en mode nuit et sur une photo. L'icône du téléphone (`icone.svg`) garde un fond blanc.
 
 | Jeton | Jour | Nuit | Usage |
 |---|---|---|---|
