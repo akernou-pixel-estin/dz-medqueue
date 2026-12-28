@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 
 // Secrets de test tirés au hasard à chaque lancement : rien à écrire dans le dépôt.
-process.env.E2E_PASSWORD ??= randomBytes(12).toString('hex');
+process.env.E2E_PASSWORD ??= `Aa1!${randomBytes(12).toString('hex')}`;
 const secret = (process.env.E2E_JWT ??= randomBytes(32).toString('hex'));
 
 process.env.E2E_API = 'http://127.0.0.1:8011';

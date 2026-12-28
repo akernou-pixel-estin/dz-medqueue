@@ -121,7 +121,7 @@ def test_the_patient_knows_how_many_are_before_and_behind(client, staff, world, 
 def test_birth_date_is_asked_and_must_be_possible(client, world):
     body = {
         "email": "age@test.dz",
-        "password": "motdepasse-solide",
+        "password": "Motdepasse-solide-1",
         "first_name": "Ali",
         "last_name": "Y",
         "phone": "0661234567",

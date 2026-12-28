@@ -41,7 +41,7 @@ from app.models import (
 )
 from app.security import create_token, hash_password, limiter
 
-PASSWORD = "motdepasse-de-test"
+PASSWORD = "Motdepasse-de-test-1"
 
 
 class Clock:

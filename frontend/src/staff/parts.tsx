@@ -4,6 +4,7 @@
 import {
   FlagIcon,
   HouseIcon,
+  NavigationArrowIcon,
   PersonSimpleWalkIcon,
   QrCodeIcon,
   SealCheckIcon,
@@ -12,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { Queue, Risk, Severity, StaffTicket } from '../api/client';
 import { symptomName } from '../i18n';
-import { minutesBetween } from '../lib/time';
+import { minutesBetween, span } from '../lib/time';
 import { useNow } from '../lib/useNow';
 import { Button, cx } from '../ui';
 
@@ -76,7 +77,9 @@ export const presenceOf = (x: StaffTicket) =>
       ? { icon: QrCodeIcon, label: 'staff.toVerify', tone: 'mint' }
       : x.on_the_way_at
         ? { icon: PersonSimpleWalkIcon, label: 'staff.onWay', tone: 'sky' }
-        : { icon: HouseIcon, label: 'staff.remote', tone: 'mute' };
+        : x.position
+          ? { icon: NavigationArrowIcon, label: 'staff.remote', tone: 'mute' }
+          : { icon: HouseIcon, label: 'staff.remote', tone: 'mute' };
 
 /** Où est le patient, en un mot. */
 export function Presence({ ticket }: { ticket: StaffTicket }) {
@@ -86,6 +89,18 @@ export function Presence({ ticket }: { ticket: StaffTicket }) {
     <span data-tone={tone} className="inline-flex items-center gap-1 font-medium text-tone-ink">
       <Shape size={18} weight={ticket.arrived_at ? 'fill' : 'regular'} aria-hidden />
       {t(label)}
+      <Away ticket={ticket} />
+    </span>
+  );
+}
+
+/** « 12 min » : le trajet qui reste, seulement si le patient partage sa position. */
+export function Away({ ticket }: { ticket: StaffTicket }) {
+  const { t } = useTranslation();
+  if (!ticket.position) return null;
+  return (
+    <span className="tabular" title={t('gps.staffHelp')}>
+      {t('gps.short', { time: span(t, ticket.position.minutes) })}
     </span>
   );
 }

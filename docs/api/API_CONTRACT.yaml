@@ -870,6 +870,117 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /tickets/{ticket_id}/position:
+    put:
+      tags:
+      - patient
+      summary: Share Position
+      description: Le patient partage sa position le jour même. Seule la distance au cabinet est gardée.
+      operationId: share_position
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PositionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unprocessable Content
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Too Many Requests
+    delete:
+      tags:
+      - patient
+      summary: Hide Position
+      description: 'Arrête le partage : la dernière distance est effacée tout de suite.'
+      operationId: hide_position
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatientTicketOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /tickets/{ticket_id}/cancel:
     post:
       tags:
@@ -3225,6 +3336,13 @@ components:
           type: array
           title: Times
           description: Heures libres, assez longues pour ce motif
+        near_times:
+          items:
+            type: string
+            format: date-time
+          type: array
+          title: Near Times
+          description: 'Heures libres avant l''arrivée estimée du patient : s''il est déjà tout près'
         taken:
           type: boolean
           title: Taken
@@ -3235,6 +3353,7 @@ components:
       - day
       - status
       - times
+      - near_times
       title: AgendaDay
     AgendaOut:
       properties:
@@ -4469,6 +4588,7 @@ components:
       - URGENCE_CEDE
       - URGENCE_AVANCE
       - URGENCE_DEVANT
+      - JOURNEE_ROUVERTE
       - CABINET_URGENCE
       - CABINET_ACCORD
       - CABINET_REFUS
@@ -4708,6 +4828,10 @@ components:
           anyOf:
           - $ref: '#/components/schemas/AbsenceReason'
           - type: 'null'
+        reopened:
+          type: boolean
+          title: Reopened
+          description: 'Fermée puis rouverte : on peut y reprendre une heure'
         day_id:
           type: integer
           title: Day Id
@@ -4827,6 +4951,11 @@ components:
           anyOf:
           - $ref: '#/components/schemas/TravelOut'
           - type: 'null'
+        position:
+          anyOf:
+          - $ref: '#/components/schemas/PositionOut'
+          - type: 'null'
+          description: null sans partage, ou trop ancienne
         description:
           anyOf:
           - type: string
@@ -4859,6 +4988,7 @@ components:
       - motif
       - urgency
       - absence_reason
+      - reopened
       - day_id
       - day
       - day_open
@@ -4883,6 +5013,7 @@ components:
       - day_note
       - leave_at
       - travel
+      - position
       - description
       - symptoms
       - files
@@ -4932,6 +5063,46 @@ components:
       - average_wait_minutes
       - absence_rate
       title: PeriodTotals
+    PositionIn:
+      properties:
+        latitude:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Latitude
+        longitude:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Longitude
+      additionalProperties: false
+      type: object
+      required:
+      - latitude
+      - longitude
+      title: PositionIn
+      description: 'Sert à calculer une distance, puis disparaît : les coordonnées ne sont pas enregistrées.'
+    PositionOut:
+      properties:
+        km:
+          type: number
+          title: Km
+          description: Distance estimée jusqu'au cabinet
+        minutes:
+          type: integer
+          title: Minutes
+          description: Trajet estimé, conditions du jour comprises
+        at:
+          type: string
+          format: date-time
+          title: At
+      type: object
+      required:
+      - km
+      - minutes
+      - at
+      title: PositionOut
+      description: Position partagée par le patient, de moins de 10 minutes.
     PracticeIn:
       properties:
         name:
@@ -5639,6 +5810,11 @@ components:
           - type: integer
           - type: 'null'
           title: Previous Ticket Id
+        position:
+          anyOf:
+          - $ref: '#/components/schemas/PositionOut'
+          - type: 'null'
+          description: Partagée par le patient, sinon null
         risk:
           anyOf:
           - $ref: '#/components/schemas/RiskOut'
@@ -5680,6 +5856,7 @@ components:
       - estimated_at
       - initial_estimate_at
       - previous_ticket_id
+      - position
       - risk
       title: StaffTicketOut
     StatsOut:

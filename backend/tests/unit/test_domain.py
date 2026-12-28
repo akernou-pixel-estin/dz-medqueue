@@ -187,6 +187,15 @@ def test_live_behaviour_changes_the_risk():
     assert assess(RiskInput(**base, arrived=True)).score == 0
 
 
+def test_shared_position_makes_the_risk_follow_the_road():
+    far = assess(RiskInput(**USUAL, live_km=20, behind_minutes=25))
+    near = assess(RiskInput(**USUAL, live_km=0.4))
+    assert near.score < assess(RiskInput(**USUAL)).score < 50 <= far.score
+    assert any(r.code == "TROP_LOIN" and r.value == 25 for r in far.reasons)
+    # À temps, la position n'ajoute rien : partager ne doit jamais coûter.
+    assert assess(RiskInput(**USUAL, live_km=20)) == assess(RiskInput(**USUAL))
+
+
 def test_strike_counts_only_without_a_car():
     strike = {**USUAL, "transport": Transport.GREVE}
     assert assess(RiskInput(**strike, has_vehicle=True)).score == 10

@@ -6,7 +6,14 @@ from datetime import date, datetime
 from sqlalchemy import Select, func, or_, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.domain.enums import ExchangeStatus, LinkStatus, NotificationKind, Role, TicketState
+from app.domain.enums import (
+    AbsenceReason,
+    ExchangeStatus,
+    LinkStatus,
+    NotificationKind,
+    Role,
+    TicketState,
+)
 from app.domain.state_machine import FINAL
 from app.models import (
     Commune,
@@ -397,6 +404,22 @@ def open_tickets(db: Session, patient_id: int, today: date) -> list[Ticket]:
         .order_by(Ticket.planned_at)
     )
     return list(db.scalars(query))
+
+
+def closed_tickets(db: Session, doctor_id: int, day: date) -> list[Ticket]:
+    """Dernier ticket perdu par chaque patient à cause d'une fermeture de ce jour."""
+    query = (
+        select(Ticket)
+        .join(Ticket.day)
+        .where(
+            ConsultationDay.doctor_id == doctor_id,
+            ConsultationDay.day == day,
+            Ticket.patient_id.is_not(None),
+            Ticket.absence_reason == AbsenceReason.JOURNEE_CLOTUREE,
+        )
+        .order_by(Ticket.id)
+    )
+    return list({t.patient_id: t for t in db.scalars(query)}.values())
 
 
 def visits(db: Session, doctor_ids: Iterable[int], patient_id: int, limit: int) -> list[Ticket]:

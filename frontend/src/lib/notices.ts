@@ -14,6 +14,7 @@ const TONES: Partial<Record<Notice['kind'], Tone>> = {
   ECHANGE_OBTENU: 'leaf',
   URGENCE_REFUSEE: 'alert',
   ABSENT: 'alert',
+  JOURNEE_ROUVERTE: 'leaf',
   CABINET_URGENCE: 'alert',
   CABINET_REFUS: 'alert',
   CABINET_ACCORD: 'leaf',

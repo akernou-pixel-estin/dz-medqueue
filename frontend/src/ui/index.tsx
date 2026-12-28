@@ -143,7 +143,16 @@ export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 }
 
 export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...rest} className={cx(CONTROL, 'border-ink-2/50', className)} />;
+  return (
+    <select
+      {...rest}
+      className={cx(
+        CONTROL,
+        'border-ink-2/50 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-line disabled:text-ink-2',
+        className,
+      )}
+    />
+  );
 }
 
 interface ChoiceProps<T extends string> {

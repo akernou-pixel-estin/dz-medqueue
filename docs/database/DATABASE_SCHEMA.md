@@ -50,6 +50,7 @@ Même si le code se trompe, PostgreSQL refuse :
 | Contrôle sans dire comment, ou l'inverse | `ck_ticket_verified_whole` |
 | Force de la gêne inconnue | `ck_ticket_intensity` |
 | Signal du médecin inconnu | `ck_day_signal` |
+| Distance partagée sans son heure, ou négative | `ck_ticket_gps_whole`, `ck_ticket_gps_km` |
 | Durée hors de 5 à 120 minutes | `ck_ticket_duration`, `ck_day_*` |
 
 ## Choix
@@ -57,6 +58,7 @@ Même si le code se trompe, PostgreSQL refuse :
 - `planned_at`, l'heure choisie, donne l'ordre dans la file. `rank` départage deux heures égales ; `number` ne change jamais. Un échange accepté permute les heures.
 - `consultation_days.opened_at` vide : journée à venir, déjà choisie par des patients mais pas encore ouverte.
 - `tickets.verified_at` et `verified_by` : quand et comment l'accueil a contrôlé la personne (`QR_CODE`, `CARTE` ou `ACCUEIL`).
+- `tickets.gps_km` et `gps_at` : dernière distance partagée et son heure. Les coordonnées ne sont jamais enregistrées. Effacées à l'arrivée, à la fermeture du ticket ou quand le patient arrête.
 - `week_hours` garde les horaires de chaque semaine. `day_exceptions` garde une date particulière : vendredi demandé, accepté ou refusé, ou jour fermé.
 - `full_name` est une colonne calculée par PostgreSQL à partir du prénom et du nom.
 - La gravité et le risque ne sont pas stockés : ils sont recalculés à chaque lecture.

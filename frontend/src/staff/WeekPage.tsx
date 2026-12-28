@@ -27,10 +27,12 @@ import {
   isWeekend,
   longDate,
   noon,
+  today,
   weekday,
   weekdayOf,
 } from '../lib/time';
 import { useAction, useErrorText } from '../lib/useAction';
+import { useNow } from '../lib/useNow';
 import { usePoll } from '../lib/usePoll';
 import {
   Button,
@@ -102,10 +104,15 @@ type Tool = { kind: 'ask' | 'close'; day: WeekDay } | { kind: 'book' } | null;
 const isOpenDay = (d: WeekDay) => d.status === 'OUVERT' || d.status === 'COMPLET';
 const TONE = { OUVERT: 'leaf', COMPLET: 'brand', DEMANDE: 'mint', FERME: 'mute' };
 
+/** Les heures du jour sont passées sans personne : c'est fini, pas « complet ». */
+const isOver = (d: WeekDay, now: number) =>
+  !d.opened && d.booked === 0 && d.ends_at !== null && Date.parse(d.ends_at) <= now;
+const weekdayOfDate = (day: string) => (new Date(day).getUTCDay() + 6) % 7;
+
 /** Un jour, en petit. On appuie dessus, ses patients s'ouvrent dessous. */
-function DayTile(props: { day: WeekDay; on: boolean; onPick: () => void }) {
+function DayTile(props: { day: WeekDay; over: boolean; on: boolean; onPick: () => void }) {
   const { t } = useTranslation();
-  const { day: d, on, onPick } = props;
+  const { day: d, over, on, onPick } = props;
   const open = isOpenDay(d);
   const places = d.booked + d.free;
   return (
@@ -134,7 +141,16 @@ function DayTile(props: { day: WeekDay; on: boolean; onPick: () => void }) {
         <span className="mt-auto w-full">
           {open || d.booked > 0 ? (
             <>
-              <span className="block font-medium">{t('week.booked', { count: d.booked })}</span>
+              <span className="block font-medium">
+                {over ? t('week.over') : t('week.booked', { count: d.booked })}
+              </span>
+              {d.starts_at && d.ends_at && (
+                <span
+                  className={cx('ltr tabular block text-sm', on ? 'text-on-night-2' : 'text-ink-2')}
+                >
+                  {clock(d.starts_at)} – {clock(d.ends_at)}
+                </span>
+              )}
               {/* La part de la journée déjà prise. */}
               <span
                 className={cx(
@@ -313,13 +329,14 @@ function DayPatients(props: { day: WeekDay; desk: boolean; onChanged: () => void
 /** Le jour choisi : ses heures, ses patients, et ce qu'on peut y faire. */
 function DaySheet(props: {
   day: WeekDay;
+  over: boolean;
   desk: boolean;
   onTool: (tool: Tool) => void;
   onChanged: () => void;
   undo: ReactNode;
 }) {
   const { t } = useTranslation();
-  const { day: d, desk, onTool, onChanged, undo } = props;
+  const { day: d, over, desk, onTool, onChanged, undo } = props;
   const open = isOpenDay(d);
   const refused = d.request?.status === 'REFUSE';
   const weekend = isWeekend(d.day);
@@ -330,10 +347,10 @@ function DaySheet(props: {
           <h3 className="flex flex-wrap items-center gap-3 text-xl">
             <span className="first-letter:uppercase">{longDate(noon(d.day))}</span>
             <span
-              data-tone={TONE[d.status]}
+              data-tone={over ? 'mute' : TONE[d.status]}
               className="rounded-chip bg-tone px-2 py-0.5 text-sm font-medium text-on-tone"
             >
-              {t(d.opened ? 'week.running' : `week.status.${d.status}`)}
+              {t(over ? 'week.over' : d.opened ? 'week.running' : `week.status.${d.status}`)}
             </span>
           </h3>
           {open && d.starts_at && (
@@ -371,7 +388,16 @@ function DaySheet(props: {
             {t('week.toQueue')}
           </Link>
         )}
-        {desk && open && !d.opened && (
+        {/* Même après l'heure prévue, le cabinet peut recevoir le soir. */}
+        {desk && open && !d.opened && d.day === today() && (
+          <Link
+            to="/"
+            className="glass inline-flex min-h-11 items-center gap-2 rounded-button px-4 font-medium text-brand-ink"
+          >
+            {t(over ? 'week.openAnyway' : 'staff.openDay')}
+          </Link>
+        )}
+        {desk && open && !d.opened && !over && (
           <Button
             look="dangerQuiet"
             icon={CalendarXIcon}
@@ -523,11 +549,27 @@ const rowsOf = (hours: Week['hours']) =>
     }),
   ) as Record<(typeof WORKDAYS)[number], Row>;
 
-function HoursForm({ week, onSaved }: { week: Week; onSaved: (week: Week) => void }) {
+function HoursForm(props: {
+  week: Week;
+  /** `changed` : les jours de la semaine qui viennent de changer. */
+  onSaved: (week: Week, changed: number[]) => void;
+}) {
+  const { week, onSaved } = props;
   const { t } = useTranslation();
   const { run, busy, error } = useAction();
   const [rows, setRows] = useState(() => rowsOf(week.hours));
   const [saved, setSaved] = useState(false);
+  // Le médecin et la secrétaire règlent la même semaine, chacun sur son écran.
+  const [base, setBase] = useState(week.hours);
+  const known = rowsOf(base);
+  const mine = WORKDAYS.filter((n) => JSON.stringify(rows[n]) !== JSON.stringify(known[n]));
+  const moved = JSON.stringify(week.hours) !== JSON.stringify(base);
+  const follow = () => {
+    setBase(week.hours);
+    setRows(rowsOf(week.hours));
+    setSaved(false);
+  };
+  if (moved && mine.length === 0) follow();
   const change = (n: (typeof WORKDAYS)[number], patch: Partial<Row>) => {
     setRows({ ...rows, [n]: { ...rows[n], ...patch } });
     setSaved(false);
@@ -544,9 +586,10 @@ function HoursForm({ week, onSaved }: { week: Week; onSaved: (week: Week) => voi
     setRows(Object.fromEntries(WORKDAYS.map((x) => [x, { ...rows[n] }])) as typeof rows);
     setSaved(false);
   };
+  const conflict = moved && mine.length > 0;
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (wrong.length) return;
+    if (wrong.length || conflict) return;
     const hours: Hours[] = WORKDAYS.filter((n) => rows[n].open).map((n) => ({
       weekday: n,
       opens: rows[n].opens,
@@ -554,8 +597,13 @@ function HoursForm({ week, onSaved }: { week: Week; onSaved: (week: Week) => voi
       pause_at: rows[n].pause ? rows[n].pauseAt : null,
       pause_minutes: rows[n].pause ? Number(rows[n].minutes) : null,
     }));
-    if (await run('save', async () => onSaved(await api.staff.setWeek(week.doctor.id, hours))))
+    await run('save', async () => {
+      const next = await api.staff.setWeek(week.doctor.id, hours);
+      setBase(next.hours);
+      setRows(rowsOf(next.hours));
       setSaved(true);
+      onSaved(next, mine);
+    });
   };
   return (
     <form onSubmit={submit} className={cx(PANEL, 'p-5')}>
@@ -642,9 +690,32 @@ function HoursForm({ week, onSaved }: { week: Week; onSaved: (week: Week) => voi
       <p className="border-t border-line py-4 text-ink-2">{t('week.weekend')}</p>
       {error && <Message tone="error">{error}</Message>}
       {saved && <Message>{t('week.saved')}</Message>}
-      <Button type="submit" size="large" className="mt-3" busy={busy === 'save'}>
-        {t('week.save')}
-      </Button>
+      {conflict && (
+        <div className="space-y-2">
+          <Message tone="you">{t('week.moved')}</Message>
+          <Button look="secondary" onClick={follow}>
+            {t('week.seeNew')}
+          </Button>
+        </div>
+      )}
+      {/* Rien n'est appliqué sans ce bouton : il reste visible tant qu'un jour a changé. */}
+      <div
+        className={cx(
+          'mt-3 flex flex-wrap items-center gap-4',
+          mine.length > 0 && 'sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-sheet px-5 py-3',
+        )}
+      >
+        <Button type="submit" size="large" busy={busy === 'save'} disabled={conflict}>
+          {t('week.save')}
+        </Button>
+        {mine.length > 0 && (
+          <p role="status">
+            {t('week.unsaved', {
+              days: mine.map((n) => weekday(n, 'long')).join(t('common.sep')),
+            })}
+          </p>
+        )}
+      </div>
     </form>
   );
 }
@@ -658,6 +729,7 @@ export function WeekBoard({ doctorId, desk }: { doctorId: number; desk: boolean 
   const [tool, setTool] = useState<Tool>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const now = useNow();
   if (!week)
     return loadError ? <LoadError message={text(loadError)} onRetry={refresh} /> : <Loading />;
   const done = (message: string) => (next: Week) => {
@@ -669,6 +741,7 @@ export function WeekBoard({ doctorId, desk }: { doctorId: number; desk: boolean 
   const shown =
     week.days.find((d) => d.day === picked) ??
     week.days.find((d) => d.booked > 0) ??
+    week.days.find((d) => isOpenDay(d) && !isOver(d, now)) ??
     week.days.find(isOpenDay) ??
     week.days[0]!;
   const published = week.days.some((d) => d.status === 'OUVERT' || d.status === 'COMPLET');
@@ -701,12 +774,19 @@ export function WeekBoard({ doctorId, desk }: { doctorId: number; desk: boolean 
         )}
         <ul className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
           {week.days.map((d) => (
-            <DayTile key={d.day} day={d} on={d.day === shown.day} onPick={() => setPicked(d.day)} />
+            <DayTile
+              key={d.day}
+              day={d}
+              over={isOver(d, now)}
+              on={d.day === shown.day}
+              onPick={() => setPicked(d.day)}
+            />
           ))}
         </ul>
         <DaySheet
           key={shown.day}
           day={shown}
+          over={isOver(shown, now)}
           desk={desk}
           onChanged={() => void refresh()}
           onTool={(next) => {
@@ -729,7 +809,18 @@ export function WeekBoard({ doctorId, desk }: { doctorId: number; desk: boolean 
           }
         />
       </section>
-      <HoursForm key={doctorId} week={week} onSaved={replace} />
+      <HoursForm
+        key={doctorId}
+        week={week}
+        onSaved={(next, changed) => {
+          replace(next);
+          // Le jour réglé s'ouvre au-dessus : on voit tout de suite ses nouvelles heures.
+          const day = next.days.find(
+            (d) => changed.includes(weekdayOfDate(d.day)) && !isOver(d, now),
+          );
+          if (day) setPicked(day.day);
+        }}
+      />
       {tool?.kind === 'ask' && (
         <AskDialog
           doctorId={doctorId}

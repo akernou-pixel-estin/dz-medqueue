@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { allowToday, as, fakeTiles, pickHour, watch } from './helpers';
+import { algiersDay, allowToday, as, fakeTiles, pickHour, watch, laterForGps } from './helpers';
 
 const PDF = Buffer.from('%PDF-1.4 essai');
 
@@ -25,6 +25,7 @@ test('un nouveau patient s’inscrit, prend un ticket, puis libère sa place', a
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await fakeTiles(context);
   const page = await context.newPage();
+  await laterForGps(page);
   const problems = watch(page);
   await page.goto('/inscription');
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
@@ -35,7 +36,24 @@ test('un nouveau patient s’inscrit, prend un ticket, puis libère sa place', a
   await page.getByLabel('Date de naissance').fill('1958-03-12');
   await page.getByLabel('Téléphone').fill('0550 99 88 77');
   await page.getByLabel('Email').fill('parcours@test.dz');
-  await page.getByLabel('Mot de passe', { exact: true }).fill(process.env.E2E_PASSWORD!);
+  const [secret, again] = ['Mot de passe', 'Confirmez le mot de passe'].map((name) =>
+    page.getByLabel(name, { exact: true }),
+  );
+  // Un mot de passe faible, puis deux mots de passe différents : l'écran dit pourquoi.
+  await secret!.fill('azerty12345');
+  await expect(page.getByText('Facile à deviner')).toBeVisible();
+  await secret!.fill(process.env.E2E_PASSWORD!);
+  await expect(page.getByText(/^(Très solide|Solide)$/)).toBeVisible();
+  await again!.fill('autre');
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByText('Les deux mots de passe sont différents.')).toBeVisible();
+  await again!.fill(process.env.E2E_PASSWORD!);
+  await expect(page.getByText('Les deux mots de passe sont identiques.')).toBeVisible();
+  // « Je préfère ne pas répondre » grise les deux listes.
+  await page.getByLabel('Je préfère ne pas répondre').check();
+  await expect(page.getByLabel(/Wilaya/)).toBeDisabled();
+  await expect(page.getByLabel(/Votre commune/)).toBeDisabled();
+  await page.getByLabel('Je préfère ne pas répondre').uncheck();
   // Les communes suivent la wilaya choisie.
   await page.getByLabel(/Wilaya/).selectOption('16');
   await expect(page.getByLabel(/Votre commune/).getByRole('option', { name: 'Akbou' })).toHaveCount(
@@ -183,9 +201,11 @@ test('le profil et les réglages : photo, langue, nuit, mot de passe', async ({ 
   await expect(page.locator('html')).toHaveAttribute('data-simple');
   await page.getByText('Changer le mot de passe').click();
   await page.getByLabel('Mot de passe actuel').fill('pas-le-bon-mot');
-  await page.getByLabel('Nouveau mot de passe').fill('un-autre-mot-de-passe');
+  await page.getByLabel('Nouveau mot de passe').fill('Un-autre-mot-2-passe');
+  await page.getByLabel('Confirmez le mot de passe').fill('Un-autre-mot-2-passe');
   await page.getByRole('button', { name: 'Changer', exact: true }).click();
   await expect(page.getByText('Le mot de passe actuel est incorrect.')).toBeVisible();
+  await page.keyboard.press('Escape');
   await page.getByText('English', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await page.getByText('العربية', { exact: true }).click();
@@ -211,6 +231,7 @@ test('un médecin et une secrétaire créent leur compte et travaillent ensemble
     await page.getByLabel('Téléphone', { exact: true }).fill(phone);
     await page.getByLabel('Email').fill(mail);
     await page.getByLabel('Mot de passe', { exact: true }).fill(process.env.E2E_PASSWORD!);
+    await page.getByLabel('Confirmez le mot de passe').fill(process.env.E2E_PASSWORD!);
   };
   const [doctor, desk] = await Promise.all([open(), open()]);
   const problems = [doctor, desk].flatMap((p) => watch(p));
@@ -411,7 +432,15 @@ test('une journée entre la secrétaire, le médecin et la patiente', async ({ b
   await desk.getByRole('button', { name: 'Commencer la consultation' }).click();
   await doctor.getByRole('button', { name: '10 min de plus' }).click();
   await expect(doctor.getByText('min sur 30')).toBeVisible();
+  // La file ne s'ouvre que sur demande, et la croix la referme.
+  await expect(samia.getByRole('region', { name: 'Votre place' })).toBeHidden();
+  await samia.getByRole('button', { name: 'Afficher la file' }).click();
   await expect(samia.getByRole('region', { name: 'Votre place' })).toContainText('Le 13 est chez');
+  await samia
+    .getByRole('region', { name: 'Votre place' })
+    .getByRole('button', { name: 'Masquer la file' })
+    .click();
+  await expect(samia.getByRole('region', { name: 'Votre place' })).toBeHidden();
   await desk.getByRole('button', { name: 'Terminer la consultation' }).click();
   await expect(desk.getByRole('button', { name: 'Appeler le ticket 6' })).toBeVisible();
 
@@ -670,4 +699,104 @@ test('si le serveur ne répond plus, l’écran garde la file et le dit', async 
   await page.context().setOffline(false);
   await expect(page.getByText(/Connexion coupée/)).toBeHidden({ timeout: 10_000 });
   await page.context().close();
+});
+
+test('la position partagée : le patient accepte, le cabinet voit son trajet, puis tout s’arrête', async ({
+  browser,
+}) => {
+  const phone = await as(
+    browser,
+    'omar',
+    {
+      viewport: { width: 390, height: 844 },
+      permissions: ['geolocation'],
+      geolocation: { latitude: 36.46, longitude: 4.53 }, // Akbou
+    },
+    'fr',
+    { asked: null },
+  );
+  const problems = watch(phone);
+  await phone.goto('/');
+  const ask = phone.getByRole('dialog', { name: 'Partager votre position ?' });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByText(/seulement votre distance/)).toBeVisible();
+  await ask.getByRole('button', { name: 'Partager ma position' }).click();
+  await expect(phone.getByRole('dialog', { name: 'Position trouvée' })).toContainText('du cabinet');
+  await phone.getByRole('button', { name: 'Voir mon ticket' }).click();
+  await expect(phone.getByRole('main').getByText(/position de \d\d:\d\d/)).toBeVisible();
+
+  // Le cabinet voit le trajet et la raison du risque. Le patient ne voit jamais le risque.
+  const desk = await as(browser, 'secretaire', { viewport: { width: 1440, height: 900 } });
+  await desk.goto('/');
+  await desk
+    .getByRole('button', { name: /Omar Hadjadj/ })
+    .last()
+    .click();
+  await expect(desk.getByRole('heading', { name: 'Sur la route' })).toBeVisible();
+  await expect(phone.getByText(/risque d'absence/i)).toHaveCount(0);
+
+  // Couper dans les réglages efface la distance chez la secrétaire aussi.
+  await phone.getByRole('link', { name: 'Profil' }).click();
+  await phone.getByRole('link', { name: 'Réglages' }).click();
+  const share = phone.getByRole('switch', { name: 'Partager ma position' });
+  await expect(share).toBeChecked();
+  await share.click();
+  await expect(share).not.toBeChecked();
+  await expect(desk.getByRole('heading', { name: 'Sur la route' })).toBeHidden({ timeout: 15_000 });
+  await phone.goto('/reglages');
+  expect(problems).toEqual([]);
+});
+
+test('sans GPS autorisé, l’écran dit quoi faire et rien n’est envoyé', async ({ browser }) => {
+  const phone = await as(browser, 'omar', { viewport: { width: 390, height: 844 } }, 'fr', {
+    asked: null,
+  });
+  const sent: string[] = [];
+  phone.on('request', (r) => r.url().endsWith('/position') && sent.push(r.method()));
+  await phone.goto('/');
+  await phone.getByRole('button', { name: 'Partager ma position' }).last().click();
+  await expect(phone.getByRole('dialog', { name: 'Position introuvable' })).toContainText(
+    'Autorisez-la',
+  );
+  await phone.getByRole('button', { name: 'Pas maintenant' }).click();
+  await expect(phone.getByRole('dialog')).toBeHidden();
+  await expect(phone.getByRole('button', { name: /Partager ma position/ })).toBeVisible();
+  expect(sent).toEqual([]);
+});
+
+test('le médecin change ses horaires : l’écran déjà ouvert de la secrétaire suit', async ({
+  browser,
+}) => {
+  const size = { viewport: { width: 1440, height: 900 } };
+  const [desk, doctor] = await Promise.all([
+    as(browser, 'secretaire', size),
+    as(browser, 'medecin', size),
+  ]);
+  const problems = [desk, doctor].flatMap((p) => watch(p));
+  // Un jour de travail, ni aujourd'hui ni demain.
+  const day = [2, 3, 4, 5]
+    .map((n) => algiersDay(n))
+    .find((d) => ![5, 6].includes(new Date(d).getUTCDay()))!;
+  const long = new Intl.DateTimeFormat('fr', { weekday: 'long' }).format(new Date(day));
+  const row = (page: Page) => page.getByRole('group', { name: new RegExp(`^${long}$`, 'i') });
+  await Promise.all([desk.goto('/semaine'), doctor.goto('/cabinet')]);
+  await expect(row(desk).getByLabel('Fin')).toBeVisible();
+
+  await row(doctor).getByLabel('Fin').fill('19:10');
+  await expect(doctor.getByText(/Pas encore enregistré/)).toContainText(long);
+  await doctor.getByRole('button', { name: 'Enregistrer les horaires' }).click();
+  // Le jour réglé s'ouvre au-dessus, avec ses nouvelles heures.
+  await expect(daySheet(doctor)).toContainText('19:10');
+  await expect(row(desk).getByLabel('Fin')).toHaveValue('19:10', { timeout: 15_000 });
+
+  // Deux changements en même temps : le second ne peut pas effacer le premier sans le savoir.
+  await row(desk).getByLabel('Fin').fill('18:00');
+  await row(doctor).getByLabel('Fin').fill('19:20');
+  await doctor.getByRole('button', { name: 'Enregistrer les horaires' }).click();
+  await expect(desk.getByText(/changés sur un autre écran/)).toBeVisible({ timeout: 15_000 });
+  await expect(desk.getByRole('button', { name: 'Enregistrer les horaires' })).toBeDisabled();
+  await desk.getByRole('button', { name: 'Voir les nouveaux horaires' }).click();
+  await expect(row(desk).getByLabel('Fin')).toHaveValue('19:20');
+  expect(problems).toEqual([]);
+  for (const p of [desk, doctor]) await p.context().close();
 });

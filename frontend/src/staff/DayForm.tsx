@@ -246,6 +246,7 @@ export function DayForm(props: {
   const [bad, setBad] = useState(false);
   const [week, setWeek] = useState<Week | null>(null);
   const isNew = !day;
+  const [late, setLate] = useState(false);
 
   // Le programme de la semaine remplit les heures : la secrétaire vérifie, puis ouvre.
   useEffect(() => {
@@ -257,6 +258,14 @@ export function DayForm(props: {
         setWeek(found);
         const planned = found.days[0];
         if (!planned?.starts_at) return;
+        const over = planned.ends_at !== null && Date.parse(planned.ends_at) <= Date.now();
+        setLate(over);
+        // Le programme est passé : on garde « maintenant » et deux heures, au lieu d'heures mortes.
+        if (over) {
+          setStart(now());
+          setEnd(later(now(), 120));
+          return setPause((p) => ({ ...p, on: false }));
+        }
         setStart(clock(planned.starts_at));
         setEnd(planned.ends_at ? clock(planned.ends_at) : '');
         const usual = found.hours.find(
@@ -412,6 +421,7 @@ export function DayForm(props: {
             </Link>
           </Message>
         )}
+        {late && <Message tone="you">{t('day.late')}</Message>}
         <Group title={t('day.when')}>
           {!day && doctors.length > 1 && (
             <Field label={t('staff.doctor')}>

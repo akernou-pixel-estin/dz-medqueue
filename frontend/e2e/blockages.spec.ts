@@ -1,7 +1,7 @@
 // Les blocages : un bouton visible qui répond « interdit », un écran sans issue.
 // Tout passe par des comptes neufs. L'API prépare la situation, l'écran est testé.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { allowToday, as, fakeTiles, pickHour } from './helpers';
+import { algiersDay, allowToday, as, fakeTiles, pickHour } from './helpers';
 
 test.describe.configure({ mode: 'default' }); // un défaut ne cache pas les suivants
 
@@ -32,6 +32,7 @@ let adel: Person; // médecin
 let lina: Person; // secrétaire
 let nora: Person; // secrétaire
 let sami: Person; // patient
+let tarik: Person; // médecin, son programme du jour est déjà fini
 
 async function call<T>(who: Person | null, method: string, path: string, data?: unknown) {
   const r = await http.fetch(path, {
@@ -149,6 +150,7 @@ test.beforeAll(async ({ playwright }) => {
   };
   ines = await account('/doctor', 'Hiba', '0561100001', doctor);
   adel = await account('/doctor', 'Adel', '0561100002', doctor);
+  tarik = await account('/doctor', 'Tarik', '0550990077', doctor);
   lina = await account('/secretary', 'Lina', '0561100003');
   nora = await account('/secretary', 'Nora', '0561100004');
   sami = await account('', 'Sami', '0561100005', { birth_date: '1980-01-01' });
@@ -376,6 +378,80 @@ test('un médecin sans programme : il règle sa semaine, et le patient peut choi
   await call(ines, 'PUT', `/staff/doctors/${ines.id}/week`, { hours: [] });
   expect(seen.flat()).toEqual([]);
   for (const p of [doctor, page]) await p.context().close();
+});
+
+test('les heures du jour sont passées : la secrétaire peut encore ouvrir et travailler', async ({
+  browser,
+}) => {
+  test.skip([5, 6].includes(new Date(algiersDay()).getUTCDay()), 'vendredi et samedi : fermé');
+  await join(nora, tarik);
+  await call(tarik, 'PUT', `/staff/doctors/${tarik.id}/week`, {
+    hours: [0, 1, 2, 3, 6].map((weekday) => ({ weekday, opens: '00:00', closes: '00:01' })),
+  });
+  const desk = await as(browser, 'Nora', DESK);
+  const seen = refusals(desk);
+  await desk.goto('/semaine');
+  const today = desk.getByRole('main').getByRole('listitem').first();
+  await expect(today).toContainText('Terminé');
+  await today.getByRole('button').click();
+  await expect(desk.getByRole('button', { name: 'Fermer ce jour' })).toBeHidden();
+  await desk.getByRole('link', { name: 'Ouvrir quand même' }).click();
+  await expect(desk.getByText(/Les heures prévues aujourd'hui sont passées/)).toBeVisible();
+  await desk.getByRole('button', { name: 'Ouvrir la journée', exact: true }).click();
+  await desk.getByRole('button', { name: 'Ajouter un patient' }).click();
+  await desk.getByLabel('Nom du patient').fill('Patient Du Soir');
+  await desk.getByRole('button', { name: 'Ajouter à la file' }).click();
+  await expect(desk.getByText(/Patient Du Soir : ticket/)).toBeVisible();
+  expect(seen).toEqual([]);
+  const [day] = await call<Row[]>(tarik, 'GET', '/staff/days');
+  await call(nora, 'POST', `/staff/days/${day!.id}/close`, { force: true });
+  await desk.context().close();
+});
+
+test('un jour rouvert : le patient le voit, et reprend une heure même si le trajet est long', async ({
+  browser,
+}) => {
+  await join(lina, ines);
+  const [desk, page] = await Promise.all([as(browser, 'Lina', DESK), as(browser, 'Sami', PHONE)]);
+  const seen = [refusals(desk), refusals(page)];
+  const day = await openDay(lina, ines);
+  const old = await takeTicket(ines);
+  await page.goto(`/tickets/${old.id}`);
+  await call(lina, 'POST', `/staff/days/${day.id}/close`, { force: true });
+  await expect(page.getByText('Le cabinet a clôturé cette journée')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  // Rouvert pour peu de temps : moins que le trajet compté pour ce patient.
+  await call(lina, 'POST', '/staff/days', {
+    doctor_id: ines.id,
+    starts_at: new Date().toISOString(),
+    ends_at: new Date(Date.now() + 28 * 60_000).toISOString(),
+  });
+  await expect(page.getByRole('heading', { name: 'Ce jour est rouvert' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole('link', { name: 'Reprendre une heure' }).click();
+  await page.getByLabel(/Contrôle/).check();
+  await page.getByLabel('Autre chose, avec vos mots').fill('Contrôle du dos');
+  await page.getByRole('radio', { name: 'Oui' }).check();
+  await page.getByRole('button', { name: "Choisir le jour et l'heure" }).click();
+  const today = page.getByRole('group', { name: 'Jour' }).getByRole('button').first();
+  await expect(today).toContainText('Ouvert');
+  await today.click();
+  await page.getByText('Je suis déjà près du cabinet').click();
+  await page
+    .getByRole('button', { name: /^\d\d:\d\d$/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Prendre mon ticket' }).click();
+  await expect(page.getByRole('button', { name: 'Je ne viens plus' })).toBeVisible();
+  await desk.goto('/');
+  await expect(desk.getByText('Sami Blocage').first()).toBeVisible();
+  await page.goto('/messages');
+  await expect(page.getByText('Journée rouverte').first()).toBeVisible();
+  expect(seen.flat()).toEqual([]);
+  for (const p of [desk, page]) await p.context().close();
 });
 
 test('un autre compte dans le même onglet ne garde rien du premier', async ({ browser }) => {

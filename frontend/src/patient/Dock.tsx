@@ -1,5 +1,5 @@
-// Votre place, toujours en bas de l'écran : qui passe avant, vous, qui passe après.
-import { CaretRightIcon } from '@phosphor-icons/react';
+// Votre place, en bas de l'écran quand vous la demandez : qui passe avant, vous, qui passe après.
+import { CaretRightIcon, XIcon } from '@phosphor-icons/react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { PatientTicket } from '../api/client';
@@ -66,8 +66,14 @@ function Track({ ticket }: { ticket: PatientTicket }) {
   );
 }
 
-export function QueueDock({ ticket, linked }: { ticket: PatientTicket; linked: boolean }) {
+export function QueueDock(props: {
+  ticket: PatientTicket;
+  linked: boolean;
+  /** Absent pour un appel : il doit rester visible. */
+  onClose?: () => void;
+}) {
   const { t } = useTranslation();
+  const { ticket, linked, onClose } = props;
   const { state, people_ahead: ahead, people_behind: behind } = ticket;
   const waiting = state === 'EN_ATTENTE';
   const body = waiting ? (
@@ -116,20 +122,36 @@ export function QueueDock({ ticket, linked }: { ticket: PatientTicket; linked: b
       {t(state === 'APPELE' ? 'patient.calledTitle' : 'patient.inTitle')}
     </p>
   );
-  const look = 'block w-full px-5 pt-3 pb-2.5';
+  const look = cx('block w-full ps-5 pt-3 pb-2.5', onClose ? 'pe-13' : 'pe-5');
   return (
     <section
       aria-label={t('dock.title')}
-      className="glass-night mx-auto w-full max-w-sm rounded-[26px] text-on-night"
+      className="glass-night relative mx-auto w-full max-w-sm rounded-[26px] text-on-night"
     >
       {linked ? (
         <Link to={`/tickets/${ticket.id}`} className={cx(look, 'relative')}>
           {body}
           <span className="sr-only">{t('dock.open')}</span>
-          <CaretRightIcon size={16} className="absolute end-2 top-4 rtl:-scale-x-100" aria-hidden />
+          {!onClose && (
+            <CaretRightIcon
+              size={16}
+              className="absolute end-2 top-4 rtl:-scale-x-100"
+              aria-hidden
+            />
+          )}
         </Link>
       ) : (
         <div className={look}>{body}</div>
+      )}
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('dock.hide')}
+          className="absolute end-1.5 top-1.5 grid size-11 place-items-center rounded-full hover:bg-white/15"
+        >
+          <XIcon size={22} aria-hidden />
+        </button>
       )}
     </section>
   );

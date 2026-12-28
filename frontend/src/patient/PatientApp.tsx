@@ -11,6 +11,8 @@ import { EditProfilePage } from '../account/ProfilePage';
 import { SettingsPage } from '../account/SettingsPage';
 import { api } from '../api/client';
 import { useSession } from '../auth/session';
+import { useLivePosition } from '../lib/livePosition';
+import { usePrefs } from '../lib/prefs';
 import { useAlerts } from '../lib/useAlerts';
 import { usePoll } from '../lib/usePoll';
 import { Toast } from '../notices/NoticeCenter';
@@ -19,7 +21,7 @@ import { HistoryPage, MessagesPage, PatientProfile } from './Account';
 import { ChooseDoctor } from './ChooseDoctor';
 import { TakeTicket } from './TakeTicket';
 import { QueueDock } from './Dock';
-import { HomePage, isOpen, soonest, TicketPage } from './Ticket';
+import { HomePage, isOpen, TicketPage } from './Ticket';
 
 interface TabItem {
   to: string;
@@ -82,17 +84,20 @@ export default function PatientApp() {
   // Une seule lecture pour l'accueil et la barre du bas : elles disent toujours la même chose.
   const tickets = usePoll(api.myTickets, 5000, `mine-${id}`);
   useAlerts(messages.data);
+  useLivePosition(id, tickets.data);
   const { pathname } = useLocation();
   const wide = pathname === '/medecins'; // place pour la carte
   const unread = messages.data?.filter((m) => !m.read_at).length ?? 0;
 
   const asked = Number(TICKET_PAGE.exec(pathname)?.[1]);
   const open = tickets.data?.filter(isOpen) ?? [];
-  const live = open.find((x) => x.id === asked) ?? soonest(open);
-  // La barre du bas ne répète jamais la page : ni un autre jour, ni l'appel déjà en grand.
-  const dock = live?.state === 'EN_ATTENTE' ? live.day_open : pathname !== '/';
+  // Un appel se voit partout, sauf sur l'accueil qui le montre déjà en grand.
+  const called = pathname === '/' ? undefined : open.find((x) => x.state !== 'EN_ATTENTE');
+  // Sinon la file ne vient que si le patient la demande, et une croix la referme.
+  const { queue, set } = usePrefs();
+  const live = called ?? open.find((x) => x.id === queue && x.state === 'EN_ATTENTE' && x.day_open);
   const taking = /^\/medecins\/\d+/.test(pathname);
-  // Avec plusieurs tickets, l'accueil peut en montrer un autre : la barre ramène au plus proche.
+  // Avec plusieurs tickets, l'accueil peut en montrer un autre : la barre ramène au bon.
   const onTicket = pathname === '/' ? open.length < 2 : asked === live?.id;
 
   return (
@@ -128,7 +133,13 @@ export default function PatientApp() {
       {/* Pendant la prise d'un ticket, le bas de l'écran est réservé à la confirmation. */}
       {!taking && (
         <div className="pointer-events-none sticky bottom-0 z-10 space-y-2 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto">
-          {live && dock && <QueueDock ticket={live} linked={!onTicket} />}
+          {live && (
+            <QueueDock
+              ticket={live}
+              linked={!onTicket}
+              onClose={called ? undefined : () => set({ queue: null })}
+            />
+          )}
           <FloatingNav
             items={[
               { to: '/', icon: TicketIcon, label: t('patient.tabs.home') },

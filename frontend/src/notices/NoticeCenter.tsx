@@ -50,6 +50,8 @@ const ICONS: Partial<Record<Notice['kind'], Icon>> = {
   ECHANGE_CEDE: SwapIcon,
   ECHANGE_OBTENU: SwapIcon,
   ECHANGE_SANS_SUITE: SwapIcon,
+  JOURNEE_CLOTUREE: CalendarXIcon,
+  JOURNEE_ROUVERTE: CalendarCheckIcon,
   CABINET_URGENCE: FlagIcon,
   CABINET_ACCORD: CheckCircleIcon,
   CABINET_REFUS: XCircleIcon,

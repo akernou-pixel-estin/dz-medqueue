@@ -75,6 +75,8 @@ export function EditProfilePage({ back }: { back: string }) {
   });
   const [commune, setCommune] = useState(user?.commune ?? null);
   const [birth, setBirth] = useState(user?.birth_date ?? '');
+  const [started, setStarted] = useState(false);
+  const [noCommune, setNoCommune] = useState(false);
   const [badPhone, setBadPhone] = useState(false);
   const [badBirth, setBadBirth] = useState(false);
   if (!user) return null;
@@ -87,7 +89,8 @@ export function EditProfilePage({ back }: { back: string }) {
     const isPatient = user.role === 'PATIENT';
     const wrongBirth = isPatient && !goodBirth(birth);
     setBadBirth(wrongBirth);
-    if (!PHONE.test(phone) || wrongBirth) return;
+    setNoCommune(started);
+    if (!PHONE.test(phone) || wrongBirth || started) return;
     const place = isPatient ? { commune_id: commune?.id ?? null, birth_date: birth } : {};
     if (await run('save', async () => setUser(await api.updateMe({ ...form, phone, ...place }))))
       await navigate(back, { replace: true });
@@ -143,7 +146,15 @@ export function EditProfilePage({ back }: { back: string }) {
                 onChange={setBirth}
                 error={badBirth ? t('auth.badBirth') : null}
               />
-              <PlaceField value={commune} onChange={setCommune} hint={t('auth.communeHint')} />
+              <PlaceField
+                value={commune}
+                onChange={(place, half) => {
+                  setCommune(place);
+                  setStarted(half);
+                }}
+                hint={t('auth.communeHint')}
+                error={noCommune && started ? t('auth.communeMissing') : null}
+              />
             </>
           )}
           {error && <Message tone="error">{error}</Message>}

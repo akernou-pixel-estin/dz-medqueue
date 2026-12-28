@@ -15,6 +15,9 @@ Statuts : à faire, en cours, en revue, bloqué, terminé.
 | 5e | Corrections : numéros, session par onglet, connexion, verre, menu flottant, notifications, bilan vivant | 5d | terminé |
 | 5f | Choix du jour et de l'heure, semaine du cabinet, vendredi avec accord du médecin | 5e | terminé |
 | 5g | Plusieurs tickets, ticket vérifié avant d'entrer, semaine cliquable, réglages sur ordinateur, connexion du cabinet | 5f | terminé |
+| 5h | Mot de passe fort et confirmé, commune facultative, position partagée | 5g | terminé |
+| 5i | Réglages par rubriques, semaine à jour sur les deux écrans, ouverture après les heures prévues | 5h | terminé |
+| 5j | Jour rouvert : patient prévenu, trajet trop long distingué de « complet » | 5i | terminé |
 | 6 | Dépôt GitHub, Kanban, pull requests relues | l'équipe | en cours : dépôt créé ; Kanban et pull requests à faire |
 | 7 | Comptes Neon, Render, Vercel et mise en ligne | 6 | à faire |
 | 8 | Remplir les bilans de sprint avec le vrai déroulé | l'équipe | à faire |

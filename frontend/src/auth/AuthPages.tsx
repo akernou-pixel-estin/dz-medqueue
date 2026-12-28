@@ -141,13 +141,17 @@ export function RegisterPage() {
   const { run, busy, error } = useAction();
   const [person, setPerson] = useState(NOBODY);
   const [commune, setCommune] = useState<Commune | null>(null);
+  const [started, setStarted] = useState(false);
   const [birth, setBirth] = useState('');
-  const [errors, setErrors] = useState<ReturnType<typeof checkPerson> & { birth?: string }>({});
+  const [errors, setErrors] = useState<
+    ReturnType<typeof checkPerson> & { birth?: string; commune?: string }
+  >({});
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const found: typeof errors = checkPerson(person);
     if (!goodBirth(birth)) found.birth = 'auth.badBirth';
+    if (started) found.commune = 'auth.communeMissing';
     setErrors(found);
     if (Object.keys(found).length) return;
     void run('register', async () =>
@@ -165,7 +169,15 @@ export function RegisterPage() {
       <form onSubmit={submit} noValidate className="space-y-4">
         <PersonFields value={person} errors={errors} onChange={setPerson} />
         <BirthField value={birth} onChange={setBirth} error={errors.birth && t(errors.birth)} />
-        <PlaceField value={commune} onChange={setCommune} hint={t('auth.communeHint')} />
+        <PlaceField
+          value={commune}
+          onChange={(place, half) => {
+            setCommune(place);
+            setStarted(half);
+          }}
+          hint={t('auth.communeHint')}
+          error={errors.commune && started ? t(errors.commune) : null}
+        />
         {error && <Message tone="error">{error}</Message>}
         <Button type="submit" size="large" className="w-full" busy={busy !== null}>
           {t('auth.register')}

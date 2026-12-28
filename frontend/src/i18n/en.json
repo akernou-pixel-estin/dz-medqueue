@@ -99,16 +99,15 @@
     "hasAccount": "Already have an account?",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 10 characters",
     "showPassword": "Show password",
     "phone": "Phone",
     "phoneHint": "Example: 0550123456",
     "commune": "Your town",
-    "communeHint": "Used to suggest when to leave.",
+    "communeHint": "Used to estimate your journey and when to leave.",
     "communeNone": "I prefer not to say",
     "expired": "Your session has expired. Log in again.",
     "badEmail": "Enter a valid email.",
-    "badPassword": "Enter at least 10 characters.",
+    "badPassword": "One rule below is still missing.",
     "required": "This field is required.",
     "badPhone": "Enter an Algerian number, such as 0550123456.",
     "firstName": "First name",
@@ -121,7 +120,30 @@
     "pinHelp": "Click on the map, or drag the marker. Patients use it to find you.",
     "birth": "Date of birth",
     "birthHint": "Your age helps the practice assess severity.",
-    "badBirth": "Enter a valid date of birth."
+    "badBirth": "Enter a valid date of birth.",
+    "again": "Confirm the password",
+    "same": "Both passwords match.",
+    "notSame": "The two passwords are different.",
+    "guessable": "Avoid your name, common words and runs like 123.",
+    "communeMissing": "Choose your commune, or tick the box below.",
+    "placesFailed": "The list of wilayas could not be loaded.",
+    "strength": {
+      "empty": "Password strength",
+      "weak": "Easy to guess",
+      "fair": "Fair",
+      "good": "Strong",
+      "great": "Very strong"
+    },
+    "rule": {
+      "length": "10 characters",
+      "upper": "A capital letter",
+      "lower": "A small letter",
+      "digit": "A number",
+      "symbol": "A symbol: ! or #",
+      "done": "done",
+      "missing": "to add"
+    },
+    "unsaid": "Not given"
   },
   "motif": {
     "CONTROLE": "Follow-up",
@@ -288,7 +310,10 @@
     "clashText": "These two visits are too close: you may miss one of them.",
     "clashChange": "Change the time",
     "clashKeep": "Keep both",
-    "onlyTaken": "You already have your ticket, and this doctor has no other free day for now. A new day opens every day."
+    "onlyTaken": "You already have your ticket, and this doctor has no other free day for now. A new day opens every day.",
+    "reopenedTitle": "This day is open again",
+    "reopenedHelp": "Your old time is no longer kept. Choose a new one.",
+    "retake": "Choose a new time"
   },
   "notice": {
     "TICKET_CREE": "Ticket {{number}} confirmed. Your turn is around {{new}}.",
@@ -326,7 +351,8 @@
     "OUVERTURE_DEMANDE": "{{name}} suggests opening on {{date}}, {{opens}} to {{closes}}.",
     "OUVERTURE_ACCEPTEE": "{{name}} agrees to open on {{date}}, {{opens}} to {{closes}}. Patients can choose a time.",
     "OUVERTURE_REFUSEE": "{{name}} keeps {{date}} closed.",
-    "CABINET_ANNULE_JOUR": "{{number}} {{name}} is no longer coming: {{at}} is free."
+    "CABINET_ANNULE_JOUR": "{{number}} {{name}} is no longer coming: {{at}} is free.",
+    "JOURNEE_ROUVERTE": "The practice is open after all on {{date}}. You can choose a new time."
   },
   "staff": {
     "nav": {
@@ -445,7 +471,9 @@
       "ATTENTE": "Their time moved back {{value}} min",
       "EN_ROUTE": "Said they are on the way",
       "PAS_PARTI": "Should have left {{value}} min ago",
-      "ARRIVE": "Already at the practice: no risk."
+      "ARRIVE": "Already at the practice: no risk.",
+      "TROP_LOIN": "Too far: would arrive {{value}} min after their time",
+      "TOUT_PRES": "Very close: {{value}} km from the practice"
     },
     "noReason": "First visit: no history.",
     "noWeather": "Weather not available",
@@ -709,7 +737,9 @@
     "change": "Change",
     "passwordSaved": "Password changed. Your other devices are logged out.",
     "toProfile": "See my profile",
-    "soundDesk": "When a patient arrives, sets off, or when an answer is expected from you."
+    "soundDesk": "When a patient arrives, sets off, or when an answer is expected from you.",
+    "passwordHelp": "Change it if someone else knows it.",
+    "identity": "Name"
   },
   "desk": {
     "today": "The day",
@@ -843,7 +873,8 @@
       "EAU": "No water",
       "INTERNET": "No internet",
       "APPAREIL": "Broken device"
-    }
+    },
+    "late": "Today's planned hours are over. You can open from now."
   },
   "team": {
     "nav": "My doctors",
@@ -1021,7 +1052,9 @@
     "behind_one": "{{count}} after you",
     "behind_other": "{{count}} after you",
     "behind_zero": "Nobody after you",
-    "first": "You are next"
+    "first": "You are next",
+    "show": "Show the queue",
+    "hide": "Hide the queue"
   },
   "phone": {
     "cabinet": "Practice",
@@ -1066,7 +1099,8 @@
     "OUVERTURE_DEMANDE": "Open on a day off?",
     "OUVERTURE_ACCEPTEE": "Day opened",
     "OUVERTURE_REFUSEE": "Day kept closed",
-    "CABINET_ANNULE_JOUR": "A time is free again"
+    "CABINET_ANNULE_JOUR": "A time is free again",
+    "JOURNEE_ROUVERTE": "Day open again"
   },
   "inbox": {
     "today": "Today",
@@ -1134,7 +1168,11 @@
     "phoneHelp": "By phone or at the desk: choose the day and time together.",
     "nothing": "No free time left this week for this reason.",
     "planned": "Planned time",
-    "taken": "Your ticket"
+    "taken": "Your ticket",
+    "open": "Open",
+    "near": "I am already near the practice",
+    "far": "The practice is open today, but it takes about {{time}} to come from your town: the last times would be over.",
+    "farUnknown": "The practice is open today, but the free times are very soon."
   },
   "week": {
     "nav": "Week",
@@ -1198,7 +1236,12 @@
     "alreadyToday_one": "{{count}} patient already has a time today",
     "alreadyToday_other": "{{count}} patients already have a time today",
     "pauseAt": "Break at",
-    "toQueue": "See the queue"
+    "toQueue": "See the queue",
+    "over": "Finished",
+    "openAnyway": "Open anyway",
+    "moved": "The hours were just changed on another screen. Check them before saving yours.",
+    "seeNew": "See the new hours",
+    "unsaved": "Not saved yet: {{days}}"
   },
   "verify": {
     "button": "Check the ticket",
@@ -1218,5 +1261,31 @@
       "CARTE": "Checked by identity card at {{time}}",
       "ACCUEIL": "Registered at the desk at {{time}}"
     }
+  },
+  "gps": {
+    "title": "Share your location?",
+    "share": "Share my location",
+    "later": "Not now",
+    "back": "See my ticket",
+    "why": "Your departure time follows where you really are.",
+    "who": "The practice only sees your distance and travel time, never the address.",
+    "erased": "Everything is erased when you arrive. You can stop in the settings.",
+    "busy": "Finding your location",
+    "busyHelp": "Your phone may ask for permission: accept it.",
+    "found": "Location found",
+    "failed": "Location not found",
+    "denied": "Location is blocked. Allow it for this site in your browser, then try again.",
+    "lost": "Your phone cannot find its location. Turn on GPS, then try again.",
+    "vague": "The location is too imprecise on this device. Try on your phone.",
+    "close": "Very close to the practice",
+    "at": "location at {{time}}",
+    "short": "{{time}} away",
+    "tooFar": "With this journey, you may arrive after your turn. Leave now or call the practice.",
+    "stripHelp": "To know when to leave. The practice sees your travel time.",
+    "setting": "Location",
+    "settingHelp": "On the day of your visit, while the app is open.",
+    "staffTitle": "On the road",
+    "staffHelp": "Shared by their phone. Does not change the queue order.",
+    "away": "{{time}} from the practice"
   }
 }

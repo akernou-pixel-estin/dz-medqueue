@@ -8,6 +8,12 @@ export interface Prefs {
   calm: boolean;
   sound: boolean;
   banner: boolean;
+  /** Compte qui a accepté de partager sa position ici. Un autre compte devra accepter aussi. */
+  shares: number | null;
+  /** Compte à qui la question a déjà été posée : elle ne revient pas toute seule. */
+  asked: number | null;
+  /** Ticket dont la file est affichée en bas de l'écran. Fermée au départ : elle cache la page. */
+  queue: number | null;
 }
 const KEY = 'medqueue.prefs';
 const START: Prefs = {
@@ -17,6 +23,9 @@ const START: Prefs = {
   calm: false,
   sound: true,
   banner: false,
+  shares: null,
+  asked: null,
+  queue: null,
 };
 const SIZES = { normal: 100, large: 112.5, huge: 125 };
 const night = matchMedia('(prefers-color-scheme: dark)');
@@ -43,8 +52,7 @@ export const usePrefs = create<Prefs & { set: (change: Partial<Prefs>) => void }
   ...read(),
   set: (change) => {
     set(change);
-    const { theme, size, simple, calm, sound, banner } = get();
-    const prefs = { theme, size, simple, calm, sound, banner };
+    const prefs = get(); // la fonction `set` ne s'écrit pas en JSON
     localStorage.setItem(KEY, JSON.stringify(prefs));
     apply(prefs);
   },

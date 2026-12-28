@@ -113,6 +113,8 @@ classDiagram
     +datetime arrived_at
     +datetime verified_at
     +VerifiedBy verified_by
+    +float gps_km
+    +datetime gps_at
     +datetime initial_estimate_at
   }
   class TicketEvent {

@@ -184,6 +184,15 @@ def day_to_open(db: Session, doctor: StaffProfile, day: date, now: datetime) -> 
     return _saved(db, QueueState(blank_day(doctor, day, Hours(time(8), time(16))), [], now), now)
 
 
+def tell_reopened(db: Session, doctor_id: int, day: date, now: datetime) -> None:
+    """Prévenus de la fermeture, les patients le sont aussi de la réouverture."""
+    today = now.astimezone(ALGIERS).date()
+    for t in queries.closed_tickets(db, doctor_id, day):
+        held = queries.open_tickets(db, t.patient_id, today)
+        if not any(x.day.doctor_id == doctor_id and x.day.day == day for x in held):
+            notify.patient(db, t, NotificationKind.JOURNEE_ROUVERTE, now, day=day.isoformat())
+
+
 # --- Régler la semaine
 
 
@@ -294,6 +303,8 @@ def answer_opening(db: Session, doctor: User, opening_id: int, accept: bool, now
     kind = NotificationKind.OUVERTURE_ACCEPTEE if accept else NotificationKind.OUVERTURE_REFUSEE
     for user_id in queries.secretaries_of(db, doctor.id):
         notify.person(db, user_id, kind, now, name=doctor.full_name, **_told(special))
+    if accept:
+        tell_reopened(db, doctor.id, special.day, now)
     db.commit()
     return week(db, profile, now)
 
@@ -324,6 +335,10 @@ def forget(db: Session, doctor: StaffProfile, day: date, now: datetime) -> Week:
         raise not_found("OPENING", "Rien à annuler pour ce jour.")
     if special.kind is ExceptionKind.OUVERTURE and special.status is LinkStatus.ACCEPTE:
         raise conflict("OPENING_ANSWERED", "Le médecin a accepté : fermez plutôt ce jour.")
+    del known.exceptions[day]
+    state = known.state_on(day)
+    if special.kind is ExceptionKind.FERMETURE and state and state.closes_at > now:
+        tell_reopened(db, doctor.user_id, day, now)
     db.delete(special)
     db.commit()
     return week(db, doctor, now)

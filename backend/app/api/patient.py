@@ -10,9 +10,11 @@ from app.schemas import (
     ExchangeAnswerIn,
     FileOut,
     PatientTicketOut,
+    PositionIn,
     ReasonIn,
     TicketIn,
 )
+from app.security import limiter
 from app.services import agenda, files, queue, views
 from app.services.state import own_ticket
 
@@ -64,6 +66,23 @@ def my_ticket(ticket_id: int, patient: Patient, db: Db, now: Now) -> PatientTick
 @router.post("/tickets/{ticket_id}/on-my-way", responses=errors(401, 403, 404, 409))
 def on_my_way(ticket_id: int, patient: Patient, db: Db, now: Now) -> PatientTicketOut:
     queue.on_my_way(db, ticket_id, patient, now)
+    return _view(db, ticket_id, patient, now)
+
+
+@router.put("/tickets/{ticket_id}/position", responses=errors(401, 403, 404, 409, 422, 429))
+def share_position(
+    ticket_id: int, data: PositionIn, patient: Patient, db: Db, now: Now
+) -> PatientTicketOut:
+    """Le patient partage sa position le jour même. Seule la distance au cabinet est gardée."""
+    limiter.take({f"position:{patient.id}": 20})
+    queue.share_position(db, ticket_id, patient, data, now)
+    return _view(db, ticket_id, patient, now)
+
+
+@router.delete("/tickets/{ticket_id}/position", responses=errors(401, 403, 404))
+def hide_position(ticket_id: int, patient: Patient, db: Db, now: Now) -> PatientTicketOut:
+    """Arrête le partage : la dernière distance est effacée tout de suite."""
+    queue.hide_position(db, ticket_id, patient, now)
     return _view(db, ticket_id, patient, now)
 
 

@@ -7,7 +7,7 @@ import { useSession } from '../auth/session';
 import { isCalm } from '../lib/prefs';
 import { clock, minutesBetween, span } from '../lib/time';
 import { Button, cx } from '../ui';
-import { Complaint, presenceOf, Reason, RiskNote, SeverityBars } from './parts';
+import { Away, Complaint, presenceOf, Reason, RiskNote, SeverityBars } from './parts';
 import type { QueueApi } from './useQueue';
 
 /** Fait glisser chaque ligne de son ancienne place à la nouvelle quand l'ordre change. */
@@ -232,7 +232,7 @@ export function QueueRows(props: {
                   >
                     <span className="flex items-center gap-1">
                       <Shape size={18} weight="fill" aria-hidden />
-                      {t(label)}
+                      {x.position ? <Away ticket={x} /> : t(label)}
                     </span>
                     {!x.arrived_at && <span className="font-normal">{t('desk.markHere')}</span>}
                     <span className="sr-only">{x.patient_name}</span>

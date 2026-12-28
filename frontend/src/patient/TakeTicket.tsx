@@ -141,11 +141,11 @@ function WhenStep(props: {
   );
   const { data, error, stale, refresh } = usePoll(load, 15_000, `${doctor.id}-${key}`);
   if (!data) return error ? <LoadError message={text(error)} onRetry={refresh} /> : <Loading />;
-  if (data.days.every((d) => d.times.length === 0) && data.days.some((d) => d.taken))
+  const none = data.days.every((d) => d.times.length + d.near_times.length === 0);
+  if (none && data.days.some((d) => d.taken))
     return <Message tone="you">{t('patient.onlyTaken')}</Message>;
-  if (data.days.every((d) => d.times.length === 0))
-    return <OtherDoctors doctor={doctor} all={all} />;
-  const gone = at !== null && !data.days.some((d) => d.times.includes(at));
+  if (none) return <OtherDoctors doctor={doctor} all={all} />;
+  const gone = at !== null && !data.days.some((d) => [...d.times, ...d.near_times].includes(at));
   return (
     <>
       <p className="-mt-2 text-ink-2">{t('agenda.help', { count: data.duration_minutes })}</p>

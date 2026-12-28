@@ -8,7 +8,7 @@ import {
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { api, type StaffTicket } from '../api/client';
+import { api, type Position, type StaffTicket } from '../api/client';
 import { placeName } from '../i18n';
 import { clock, whenWord } from '../lib/time';
 import { useErrorText } from '../lib/useAction';
@@ -16,6 +16,7 @@ import { usePoll } from '../lib/usePoll';
 import { Button, Field, Loading, LoadError, Message, Select } from '../ui';
 import { Avatar } from '../ui/Avatar';
 import { PatientFiles } from './PatientFiles';
+import { Road, useAway } from '../ui/Road';
 import { stateKey, stateTone } from '../ui/tones';
 import { Complaint, Reason } from './parts';
 import { RiskScore, SeverityScore } from './Scores';
@@ -28,6 +29,25 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
       <dt className="text-ink-2">{label}</dt>
       <dd className="text-end">{children}</dd>
     </div>
+  );
+}
+
+/** Où il en est sur la route. L'heure dit si l'information est encore fraîche. */
+function OnTheRoad({ position }: { position: Position }) {
+  const { t } = useTranslation();
+  const { away, km } = useAway(position);
+  return (
+    <section className="rounded-control bg-ground p-3">
+      <h3>{t('gps.staffTitle')}</h3>
+      <Road position={position} />
+      <p className="text-lg font-medium">{away}</p>
+      <p className="text-ink-2">
+        {km}
+        {t('common.sep')}
+        {t('gps.at', { time: clock(position.at) })}
+      </p>
+      <p className="mt-2 text-sm text-ink-2">{t('gps.staffHelp')}</p>
+    </section>
   );
 }
 
@@ -150,6 +170,7 @@ export function TicketPanel(props: {
           </a>
         )}
       </div>
+      {ticket.position && <OnTheRoad position={ticket.position} />}
       {ticket.exchange && <Message tone="you">{t(`staff.${ticket.exchange}`)}</Message>}
       {(ticket.symptoms.length > 0 || ticket.description) && (
         <section>

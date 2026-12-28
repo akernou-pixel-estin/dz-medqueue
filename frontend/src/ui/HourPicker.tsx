@@ -2,14 +2,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Agenda } from '../api/client';
-import { clock, dayNumber, dayOf, dayWord, weekdayOf } from '../lib/time';
-import { cx, Message } from './index';
+import { clock, dayNumber, dayOf, dayWord, span, weekdayOf } from '../lib/time';
+import { Check, cx, Message } from './index';
 
 const PARTS = [
   { name: 'agenda.morning', from: 0, to: 12 },
   { name: 'agenda.afternoon', from: 12, to: 17 },
   { name: 'agenda.evening', from: 17, to: 24 },
 ];
+
+type Day = Agenda['days'][number];
+const isOpen = (d: Day) => d.times.length + d.near_times.length > 0;
 
 export function HourPicker(props: {
   agenda: Agenda;
@@ -19,22 +22,28 @@ export function HourPicker(props: {
   const { t } = useTranslation();
   const { agenda, value, onChange } = props;
   const [asked, setAsked] = useState<string | null>(value && dayOf(value));
+  const [near, setNear] = useState(false); // déjà près du cabinet : le trajet ne compte plus
   // Sans choix, le premier jour où il reste une heure.
   const day =
-    agenda.days.find((d) => d.day === asked && d.times.length > 0) ??
-    agenda.days.find((d) => d.times.length > 0);
+    agenda.days.find((d) => d.day === asked && isOpen(d)) ??
+    agenda.days.find((d) => d.times.length > 0) ??
+    agenda.days.find(isOpen);
+  const hours = day ? (near ? [...day.near_times, ...day.times] : day.times) : [];
+  const travel = agenda.travel_minutes;
 
   return (
     <div className="space-y-5">
       <div role="group" aria-label={t('agenda.day')} className="grid grid-cols-4 gap-2">
         {agenda.days.map((d) => {
           const on = d.day === day?.day;
-          const open = d.times.length > 0;
-          const state = open
+          const open = isOpen(d);
+          const state = d.times.length
             ? t('agenda.free', { count: d.times.length })
-            : d.taken
-              ? t('agenda.taken')
-              : t(d.status === 'FERME' ? 'agenda.closed' : 'agenda.full');
+            : open
+              ? t('agenda.open')
+              : d.taken
+                ? t('agenda.taken')
+                : t(d.status === 'FERME' ? 'agenda.closed' : 'agenda.full');
           return (
             <button
               key={d.day}
@@ -67,14 +76,35 @@ export function HourPicker(props: {
       {day && (
         <section aria-live="polite">
           <h2 className="mb-2 text-lg first-letter:uppercase">{dayWord(t, day.day)}</h2>
-          {day.day === agenda.days[0]!.day && agenda.travel_minutes !== null && (
+          {day.times.length > 0 && day.day === agenda.days[0]!.day && travel !== null && (
             <div className="mb-3">
-              <Message>{t('agenda.travel', { count: agenda.travel_minutes })}</Message>
+              <Message>{t('agenda.travel', { count: travel })}</Message>
+            </div>
+          )}
+          {day.times.length === 0 && (
+            <div className="mb-3">
+              <Message tone="you">
+                {travel === null
+                  ? t('agenda.farUnknown')
+                  : t('agenda.far', { time: span(t, travel) })}
+              </Message>
+            </div>
+          )}
+          {day.near_times.length > 0 && (
+            <div className="mb-3">
+              <Check
+                label={t('agenda.near')}
+                checked={near}
+                onChange={(on) => {
+                  setNear(on);
+                  if (!on && value && day.near_times.includes(value)) onChange(null);
+                }}
+              />
             </div>
           )}
           <div className="space-y-4">
             {PARTS.map(({ name, from, to }) => {
-              const times = day.times.filter((at) => {
+              const times = hours.filter((at) => {
                 const hour = Number(clock(at).slice(0, 2));
                 return hour >= from && hour < to;
               });

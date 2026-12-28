@@ -1,23 +1,23 @@
 # Rapport de tests
 
-Seulement des résultats réellement obtenus. Dernière exécution : **23 décembre 2026**, sur Windows 11, en local.
+Seulement des résultats réellement obtenus. Dernière exécution : **28 décembre 2026**, sur Windows 11, en local.
 
 ## Résultats
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
-| Tests du backend, sur un vrai PostgreSQL | `node studio/check.mjs .` | 221 réussis |
+| Tests du backend, sur un vrai PostgreSQL | `node studio/check.mjs .` | 233 réussis |
 | Format et qualité Python (black, ruff) | `node studio/check.mjs .` | aucun défaut |
 | Failles connues des paquets Python (pip-audit) | `node studio/check.mjs .` | contrôle réussi |
 | Qualité, format et construction du front | `node studio/check.mjs .` | aucun défaut |
 | Failles connues des paquets npm | `node studio/check.mjs .` | contrôle réussi (seuil : gravité élevée) |
-| Tests dans le navigateur (Edge) | `npm run e2e --prefix frontend` | 316 réussis : 291 écrans et 25 parcours (lancés séparément) |
+| Tests dans le navigateur (Edge) | `npm run e2e --prefix frontend` | 332 réussis : 302 écrans et 30 parcours (lancés séparément) |
 
-## Ce que testent les 316 tests du navigateur
+## Ce que testent les 332 tests du navigateur
 Le site construit, la vraie API et une base jetable, recréée à chaque lancement. Rien n'est simulé, sauf la panne de serveur du dernier parcours et le fond de carte, remplacé par une image vide.
 
-- **291 écrans** : les trois espaces, en français, anglais et arabe, de jour, de nuit et en mode simple, du petit téléphone à l'ordinateur. Chacun échoue s'il déborde, s'il a un défaut d'accessibilité détecté par axe ou une erreur dans la console.
-- **25 parcours**, dont 11 sur les blocages (`blockages.spec.ts`) : comptes neufs, demande refusée puis refaite ou retirée, deux médecins, séparation en pleine journée, journée close, changement de compte, deux onglets, numéro modifié, médecin sans horaires. Les 14 autres :
+- **302 écrans** : les trois espaces, en français, anglais et arabe, de jour, de nuit et en mode simple, du petit téléphone à l'ordinateur. Chacun échoue s'il déborde, s'il a un défaut d'accessibilité détecté par axe ou une erreur dans la console.
+- **30 parcours**, dont 13 sur les blocages (`blockages.spec.ts`) : comptes neufs, demande refusée puis refaite ou retirée, deux médecins, séparation en pleine journée, journée close, changement de compte, deux onglets, numéro modifié, médecin sans horaires, ouverture après les heures prévues (sauté vendredi et samedi), jour rouvert vu par le patient. Les 17 autres, dont deux sur la position partagée (acceptée, puis refusée par le navigateur) et un sur les horaires changés sur deux écrans à la fois :
   1. connexion refusée, puis acceptée ;
   2. inscription, recherche, document, ticket, place libérée ;
   3. symptôme touché avec sa force ; signe grave touché ou écrit, orienté vers les secours avant tout ticket ;
@@ -74,7 +74,7 @@ Le site construit, la vraie API et une base jetable, recréée à chaque lanceme
 - La qualité médicale de la gravité estimée : aucun médecin n'a relu les symptômes, les mots ni les points.
 - La justesse du risque d'absence : ses poids sont des hypothèses, jamais comparées à de vraies absences.
 - La mémoire de l'API sous Linux avec EDS-NLP (environ 250 Mo mesurés sous Windows).
-- « Autour de moi » avec une vraie position.
+- « Autour de moi » et la position partagée avec un vrai GPS : les tests donnent une position au navigateur.
 - Les textes anglais et arabes par une personne dont c'est la langue.
 - La lecture du QR code avec une vraie caméra. La saisie du code à la main est testée.
 - Un lecteur d'écran réel. axe ne détecte qu'une partie des défauts d'accessibilité.

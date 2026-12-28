@@ -42,6 +42,8 @@ Un médecin sans secrétaire ne peut donc pas tenir de file : son écran l'expli
 - Le patient voit aujourd'hui et les 7 jours suivants. Il peut avoir plusieurs tickets, 5 au plus, et un seul par jour chez le même médecin.
 - Tous ses tickets en cours sont sur son accueil. Deux passages trop proches (moins de 30 min entre les deux) : l'application avertit, le patient change l'heure ou garde les deux.
 - Une heure est proposée si le trou est assez long pour son motif. Pour aujourd'hui, seulement après son trajet et 10 min de marge.
+- Les heures libres avant son arrivée estimée ne sont pas cachées : le jour reste « Ouvert », et le patient les voit s'il dit être déjà près du cabinet.
+- Un jour fermé puis rouvert : les patients dont le ticket a été fermé sont prévenus et peuvent reprendre une heure. Leur ancienne heure n'est pas gardée.
 - Semaine complète : on le dit, et on montre les médecins de la même spécialité, le plus tôt en premier.
 - Deux créneaux par jour sont gardés pour les gravités fortes, puis rendus à tous 2 heures avant. Le patient n'en est pas informé.
 - La secrétaire peut réserver une heure pour une personne au téléphone, ou fermer une date : les patients sont prévenus.
@@ -123,6 +125,9 @@ Deux « IA » internes : des systèmes de règles explicables, pas des modèles 
 - 69 wilayas, 1 541 communes, 56 spécialités.
 - Recherche par nom, spécialité, commune ou cabinet, avec carte OpenStreetMap, appel direct et lien d'itinéraire.
 - « Autour de moi » : la position reste dans le navigateur.
+- Position partagée, si le patient accepte, le jour de son passage et tant que l'application est ouverte. Le cabinet voit la distance et le temps de trajet. Loin avec peu de temps : le risque monte. Tout près : il baisse. L'ordre de la file ne change pas.
+- Mot de passe : 10 caractères, une majuscule, une minuscule, un chiffre et un signe, tapé deux fois.
+- Wilaya et commune facultatives pour le patient : « Je préfère ne pas répondre » grise les deux listes.
 - Trois documents par ticket, 5 Mo chacun, PDF ou image. Seul le médecin de la journée les ouvre. Ils sont effacés après 30 jours, à l'ouverture d'une journée du cabinet.
 - Voiture ou non : demandé à chaque ticket.
 - Profil : photo, nom, date de naissance, téléphone, commune. Page Réglages : langue, mode nuit, taille du texte, mode simple, animations, son, mot de passe, déconnexion.
@@ -132,6 +137,7 @@ Deux « IA » internes : des systèmes de règles explicables, pas des modèles 
 |---|---|
 | Date de naissance | gravité (65 ans et plus), effet du mauvais temps sur le risque |
 | Commune | trajet, heure de départ, distance dans le risque |
+| Position partagée (facultative) | heure de départ, temps de trajet, risque |
 | Voiture ou non | heure de départ, risque |
 | Symptômes, force de la gêne, texte | gravité, échange de place, lecture par le médecin |
 | Motif | durée de la consultation, liste des symptômes |

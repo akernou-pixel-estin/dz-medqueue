@@ -54,8 +54,14 @@ class RiskWeights:
     long_wait: float = 0.45
     not_left: float = 1.0
     on_the_way: float = -2.0
+    close: float = -2.5  # position partagée : à moins de `close_km` du cabinet
+    close_km: float = 1.0
+    too_far: float = 0.8  # position partagée : n'arrivera pas à son heure
+    too_far_per_minute: float = 1 / 15
+    too_far_most: float = 3.0
     watch_from: int = 30
     high_from: int = 50
+    most: float = 0.95  # rien n'est jamais certain
 
 
 @dataclass(frozen=True)
@@ -77,6 +83,9 @@ class RiskInput:
     shift_minutes: int = 0
     late_minutes: int = 0  # temps passé depuis l'heure de départ conseillée
     on_the_way: bool = False
+    # Seulement si le patient partage sa position. Ne pas la partager ne coûte aucun point.
+    live_km: float | None = None
+    behind_minutes: int = 0  # trajet qui reste, moins le temps avant son tour
     arrived: bool = False
 
 
@@ -155,7 +164,12 @@ def _facts(d: RiskInput, w: RiskWeights) -> list[tuple[str, float, float | None]
         facts.append(("ATTENTE", effect, d.shift_minutes))
     if d.on_the_way:
         facts.append(("EN_ROUTE", w.on_the_way, None))
-    elif d.late_minutes > 0:
+    if d.live_km is not None and d.live_km <= w.close_km:
+        facts.append(("TOUT_PRES", w.close, d.live_km))
+    elif d.live_km is not None and d.behind_minutes > 0:
+        effect = min(w.too_far_most, w.too_far + d.behind_minutes * w.too_far_per_minute)
+        facts.append(("TROP_LOIN", effect, d.behind_minutes))
+    elif d.late_minutes > 0 and not d.on_the_way:
         facts.append(("PAS_PARTI", w.not_left, d.late_minutes))
     return facts
 
@@ -184,7 +198,7 @@ def assess(d: RiskInput, w: RiskWeights = RiskWeights()) -> RiskResult:
     for code, effect, value in _facts(d, w):
         if effect:
             x += effect
-            add(code, _probability(x), value)
+            add(code, min(w.most, _probability(x)), value)
 
     first, rest = reasons[0], sorted(reasons[1:], key=lambda r: -abs(r.points))
     if shown >= w.high_from:

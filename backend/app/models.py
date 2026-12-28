@@ -328,6 +328,8 @@ class Ticket(Base):
         CheckConstraint(
             "started_at IS NULL OR verified_at IS NOT NULL", name="ck_ticket_verified_first"
         ),
+        CheckConstraint("(gps_km IS NULL) = (gps_at IS NULL)", name="ck_ticket_gps_whole"),
+        CheckConstraint("gps_km >= 0", name="ck_ticket_gps_km"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -377,6 +379,9 @@ class Ticket(Base):
     verified_by: Mapped[VerifiedBy | None] = mapped_column(
         enum_column(VerifiedBy, "ck_ticket_verified_by")
     )
+    # Position partagée : la dernière distance au cabinet, jamais les coordonnées.
+    gps_km: Mapped[float | None]
+    gps_at: Mapped[datetime | None] = mapped_column(TZ)
     called_at: Mapped[datetime | None] = mapped_column(TZ)
     started_at: Mapped[datetime | None] = mapped_column(TZ)
     finished_at: Mapped[datetime | None] = mapped_column(TZ)

@@ -412,6 +412,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tickets/{ticket_id}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Share Position
+         * @description Le patient partage sa position le jour même. Seule la distance au cabinet est gardée.
+         */
+        put: operations["share_position"];
+        post?: never;
+        /**
+         * Hide Position
+         * @description Arrête le partage : la dernière distance est effacée tout de suite.
+         */
+        delete: operations["hide_position"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tickets/{ticket_id}/cancel": {
         parameters: {
             query?: never;
@@ -1190,6 +1214,11 @@ export interface components {
              */
             times: string[];
             /**
+             * Near Times
+             * @description Heures libres avant l'arrivée estimée du patient : s'il est déjà tout près
+             */
+            near_times: string[];
+            /**
              * Taken
              * @description Ce patient a déjà un ticket ce jour-là
              * @default false
@@ -1879,7 +1908,7 @@ export interface components {
          * NotificationKind
          * @enum {string}
          */
-        NotificationKind: "TICKET_CREE" | "HEURE_MODIFIEE" | "MEDECIN_EN_RETARD" | "PATIENT_SUIVANT_APPELE" | "APPELE" | "URGENCE_VALIDEE" | "URGENCE_REFUSEE" | "ABSENT" | "JOURNEE_CLOTUREE" | "ECHANGE_DEMANDE" | "ECHANGE_POSSIBLE" | "ECHANGE_CEDE" | "ECHANGE_OBTENU" | "ECHANGE_SANS_SUITE" | "URGENCE_DEMANDE" | "URGENCE_CEDE" | "URGENCE_AVANCE" | "URGENCE_DEVANT" | "CABINET_URGENCE" | "CABINET_ACCORD" | "CABINET_REFUS" | "CABINET_ECHANGE" | "CABINET_ANNULE" | "CABINET_EN_ROUTE" | "CABINET_RETARD" | "CABINET_MESSAGE" | "CABINET_JOURNEE" | "CABINET_SIGNAL" | "LIEN_DEMANDE" | "LIEN_ACCEPTE" | "LIEN_REFUSE" | "OUVERTURE_DEMANDE" | "OUVERTURE_ACCEPTEE" | "OUVERTURE_REFUSEE";
+        NotificationKind: "TICKET_CREE" | "HEURE_MODIFIEE" | "MEDECIN_EN_RETARD" | "PATIENT_SUIVANT_APPELE" | "APPELE" | "URGENCE_VALIDEE" | "URGENCE_REFUSEE" | "ABSENT" | "JOURNEE_CLOTUREE" | "ECHANGE_DEMANDE" | "ECHANGE_POSSIBLE" | "ECHANGE_CEDE" | "ECHANGE_OBTENU" | "ECHANGE_SANS_SUITE" | "URGENCE_DEMANDE" | "URGENCE_CEDE" | "URGENCE_AVANCE" | "URGENCE_DEVANT" | "JOURNEE_ROUVERTE" | "CABINET_URGENCE" | "CABINET_ACCORD" | "CABINET_REFUS" | "CABINET_ECHANGE" | "CABINET_ANNULE" | "CABINET_EN_ROUTE" | "CABINET_RETARD" | "CABINET_MESSAGE" | "CABINET_JOURNEE" | "CABINET_SIGNAL" | "LIEN_DEMANDE" | "LIEN_ACCEPTE" | "LIEN_REFUSE" | "OUVERTURE_DEMANDE" | "OUVERTURE_ACCEPTEE" | "OUVERTURE_REFUSEE";
         /** NotificationOut */
         NotificationOut: {
             /** Id */
@@ -1991,6 +2020,11 @@ export interface components {
             motif: components["schemas"]["Motif"];
             urgency: components["schemas"]["UrgencyStatus"];
             absence_reason: components["schemas"]["AbsenceReason"] | null;
+            /**
+             * Reopened
+             * @description Fermée puis rouverte : on peut y reprendre une heure
+             */
+            reopened: boolean;
             /** Day Id */
             day_id: number;
             /**
@@ -2065,6 +2099,8 @@ export interface components {
              */
             leave_at: string | null;
             travel: components["schemas"]["TravelOut"] | null;
+            /** @description null sans partage, ou trop ancienne */
+            position: components["schemas"]["PositionOut"] | null;
             /** Description */
             description: string | null;
             /** Symptoms */
@@ -2097,6 +2133,37 @@ export interface components {
             average_wait_minutes: number | null;
             /** Absence Rate */
             absence_rate: number | null;
+        };
+        /**
+         * PositionIn
+         * @description Sert à calculer une distance, puis disparaît : les coordonnées ne sont pas enregistrées.
+         */
+        PositionIn: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /**
+         * PositionOut
+         * @description Position partagée par le patient, de moins de 10 minutes.
+         */
+        PositionOut: {
+            /**
+             * Km
+             * @description Distance estimée jusqu'au cabinet
+             */
+            km: number;
+            /**
+             * Minutes
+             * @description Trajet estimé, conditions du jour comprises
+             */
+            minutes: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
         };
         /** PracticeIn */
         PracticeIn: {
@@ -2483,6 +2550,8 @@ export interface components {
             initial_estimate_at: string;
             /** Previous Ticket Id */
             previous_ticket_id: number | null;
+            /** @description Partagée par le patient, sinon null */
+            position: components["schemas"]["PositionOut"] | null;
             /** @description null si désactivé, sans compte, ou ticket terminé */
             risk: components["schemas"]["RiskOut"] | null;
         };
@@ -3975,6 +4044,144 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_position: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientTicketOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    hide_position: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ticket_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientTicketOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

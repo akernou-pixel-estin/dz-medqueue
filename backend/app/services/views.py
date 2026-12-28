@@ -10,6 +10,7 @@ from app.domain import agenda as agenda_rules
 from app.domain import conditions as rules
 from app.domain import symptoms
 from app.domain.enums import (
+    AbsenceReason,
     ExceptionKind,
     ExchangeKind,
     ExchangeStatus,
@@ -22,7 +23,9 @@ from app.domain.risk import RiskInput, RiskWeights, assess
 from app.domain.state_machine import FINAL
 from app.domain.travel import (
     ARRIVAL_MARGIN,
+    LIVE_FOR,
     approximate_route,
+    live_minutes,
     recommended_departure,
     straight_km,
 )
@@ -38,6 +41,7 @@ from app.schemas import (
     ExchangeOut,
     MotifOffer,
     PatientTicketOut,
+    PositionOut,
     QueueOut,
     ReasonIn,
     RequestOut,
@@ -144,6 +148,23 @@ def _distances(db: Session, tickets: list[Ticket], practice: Commune) -> dict[in
     return result
 
 
+def _position(t: Ticket, today: rules.Conditions, now: datetime) -> PositionOut | None:
+    """Position partagée par le patient, tant qu'elle est récente et qu'il n'est pas arrivé."""
+    if t.gps_at is None or t.arrived_at or now - t.gps_at > LIVE_FOR:
+        return None
+    factor = rules.travel_factor(today, t.has_vehicle)
+    return PositionOut(km=t.gps_km, minutes=live_minutes(t.gps_km, factor), at=t.gps_at)
+
+
+def _behind_minutes(state: QueueState, t: Ticket, live: PositionOut | None) -> int:
+    """Minutes qui manquent pour arriver avant son tour, trajet en cours compris."""
+    slot = state.slots.get(t.id)
+    if live is None or slot is None:
+        return 0
+    arrives = live.at + timedelta(minutes=live.minutes)
+    return max(0, round((arrives - max(slot.estimated_at, state.now)).total_seconds() / 60))
+
+
 def _late_minutes(state: QueueState, t: Ticket, km: float | None, today: rules.Conditions) -> int:
     """Minutes passées depuis l'heure où ce patient aurait dû partir. 0 : il a encore le temps."""
     slot = state.slots.get(t.id)
@@ -176,6 +197,7 @@ def _risks(db: Session, state: QueueState, weather: WeatherOut | None) -> dict[i
         profile = t.patient.patient
         km = distances.get(profile.commune_id) if profile else None
         slot = state.slots.get(t.id)
+        live = _position(t, today, state.now)
         shift = (slot.estimated_at - t.initial_estimate_at).total_seconds() / 60 if slot else 0
         result = assess(
             RiskInput(
@@ -194,8 +216,10 @@ def _risks(db: Session, state: QueueState, weather: WeatherOut | None) -> dict[i
                 period=today.period,
                 motif=t.motif,
                 shift_minutes=round(shift),
-                late_minutes=_late_minutes(state, t, km, today),
+                late_minutes=_late_minutes(state, t, live.km if live else km, today),
                 on_the_way=t.on_the_way_at is not None,
+                live_km=live.km if live else None,
+                behind_minutes=_behind_minutes(state, t, live),
                 arrived=t.arrived_at is not None,
             )
         )
@@ -204,7 +228,11 @@ def _risks(db: Session, state: QueueState, weather: WeatherOut | None) -> dict[i
 
 
 def _staff_ticket(
-    state: QueueState, t: Ticket, risk: RiskOut | None, offers: list[Exchange]
+    state: QueueState,
+    t: Ticket,
+    risk: RiskOut | None,
+    offers: list[Exchange],
+    today: rules.Conditions,
 ) -> StaffTicketOut:
     slot = state.slots.get(t.id)
     severity = severity_of(t)
@@ -243,6 +271,7 @@ def _staff_ticket(
         estimated_at=slot.estimated_at if slot else None,
         initial_estimate_at=t.initial_estimate_at,
         previous_ticket_id=t.previous_ticket_id,
+        position=_position(t, today, state.now),
         risk=risk,
     )
 
@@ -290,9 +319,10 @@ def queue_out(db: Session, state: QueueState) -> QueueOut:
         weather = weather_out(db, state.day.doctor.practice.commune, state.now)
     risks = _risks(db, state, weather)
     offers = queries.exchanges_of_day(db, state.day.id)
+    today = real_conditions(state.day, weather)
     return QueueOut(
         day=day,
-        tickets=[_staff_ticket(state, t, risks.get(t.id), offers) for t in state.ordered()],
+        tickets=[_staff_ticket(state, t, risks.get(t.id), offers, today) for t in state.ordered()],
         next_ticket_id=state.next_id,
         expected_end_at=state.end_at,
         weather=weather,
@@ -315,6 +345,7 @@ def ticket_detail(db: Session, ticket: Ticket, now: datetime) -> TicketDetailOut
             state.get(ticket.id),
             _risks(db, state, weather).get(ticket.id),
             queries.exchanges_of_day(db, state.day.id),
+            real_conditions(state.day, weather),
         ),
         events=[
             EventOut(from_state=e.from_state, to_state=e.to_state, at=e.at, actor_name=name)
@@ -368,10 +399,19 @@ def agenda_out(
     taken = {t.day.day for t in held if t.day.doctor_id == doctor.user_id}
     days = []
     for day in known.dates:
-        times = free_times(known.state_on(day), data.motif, severe, now + notice)
-        status = agenda.status_of(known, day, len(times), staff=False)
+        # Le trajet part de la commune du profil : la personne est peut-être déjà tout près.
+        free = free_times(known.state_on(day), data.motif, severe, now)
+        status = agenda.status_of(known, day, len(free), staff=False)
         mine = day in taken
-        days.append(AgendaDay(day=day, status=status, times=[] if mine else times, taken=mine))
+        days.append(
+            AgendaDay(
+                day=day,
+                status=status,
+                times=[] if mine else [at for at in free if at >= now + notice],
+                near_times=[] if mine else [at for at in free if at < now + notice],
+                taken=mine,
+            )
+        )
     control, consultation = agenda.durations(doctor)
     minutes = {Motif.CONTROLE: control, Motif.CONSULTATION: consultation, Motif.URGENCE: 20}
     return AgendaOut(duration_minutes=minutes[data.motif], travel_minutes=travel, days=days)
@@ -423,8 +463,8 @@ def doctors_out(db: Session, patient: User, now: datetime) -> list[DoctorOut]:
         known = weeks[doctor.user_id]
         earliest = now + _notice(patient, doctor)[0]
         states = [s for d in known.dates if (s := known.state_on(d))]
-        times = (free_times(s, Motif.CONSULTATION, False, earliest) for s in states)
-        first = next((t[0] for t in times if t), None)
+        times = [t for s in states for t in free_times(s, Motif.CONSULTATION, False, now)]
+        first = next((t for t in times if t >= earliest), None)
         row = known.days.get(known.dates[0])
         today = row if row is not None and row.opened_at is not None else None
         control, consultation = (
@@ -450,7 +490,7 @@ def doctors_out(db: Session, patient: User, now: datetime) -> list[DoctorOut]:
                     else 0
                 ),
                 next_slot_at=first,
-                is_full=bool(states) and first is None,
+                is_full=bool(states) and not times,
                 motifs=[
                     MotifOffer(motif=Motif.CONTROLE, duration_minutes=control),
                     MotifOffer(motif=Motif.CONSULTATION, duration_minutes=consultation),
@@ -467,28 +507,35 @@ def doctors_out(db: Session, patient: User, now: datetime) -> list[DoctorOut]:
 
 def _travel(
     db: Session, ticket: Ticket, patient: User, estimate: datetime, now: datetime
-) -> tuple[TravelOut | None, datetime | None]:
+) -> tuple[TravelOut | None, datetime | None, PositionOut | None]:
+    """Depuis la position partagée si elle est récente, sinon depuis la commune du patient."""
     origin = patient.patient.commune if patient.patient else None
-    if origin is None:
-        return None, None
     destination = ticket.day.doctor.practice.commune
-    travel = external.travel_between(db, origin, destination, now)
     # La météo de maintenant ne dit rien d'un passage dans trois jours.
     same_day = ticket.day.day == now.astimezone(ALGIERS).date()
     weather = weather_out(db, destination, now) if same_day else None
     today = real_conditions(ticket.day, weather)
+    live = _position(ticket, today, now)
+    if live:
+        minutes, km, approximate = live_minutes(live.km, 1), live.km, True
+    elif origin:
+        # Le service de trajet ne reçoit que des communes, jamais la position du patient.
+        known = external.travel_between(db, origin, destination, now)
+        minutes, km, approximate = known.minutes, known.km, known.approximate
+    else:
+        return None, None, None
     factor = rules.travel_factor(today, ticket.has_vehicle)
     reasons = [e.code for e in rules.effects(today)[0]]
     if ticket.has_vehicle:  # une grève des transports ne ralentit pas une voiture
         reasons = [r for r in reasons if r != str(today.transport)]
     out = TravelOut(
-        minutes=travel.minutes,
-        extra_minutes=round(travel.minutes * (factor - 1)),
+        minutes=minutes,
+        extra_minutes=round(minutes * (factor - 1)),
         reasons=reasons,
-        km=travel.km,
-        approximate=travel.approximate,
+        km=km,
+        approximate=approximate,
     )
-    return out, recommended_departure(estimate, travel.minutes, factor)
+    return out, recommended_departure(estimate, minutes, factor), live
 
 
 def _exchange(db: Session, state: QueueState, t: Ticket) -> ExchangeOut | None:
@@ -530,17 +577,27 @@ def _behind(state: QueueState, t: Ticket) -> int:
     return len(order) - order.index(t.id) - 1
 
 
+def _reopened(db: Session, ticket: Ticket, now: datetime) -> bool:
+    """Le ticket est mort avec la journée, mais le cabinet reçoit de nouveau ce jour-là."""
+    if ticket.absence_reason is not AbsenceReason.JOURNEE_CLOTUREE:
+        return False
+    known = agenda.week(db, ticket.day.doctor, now)
+    if ticket.day.day not in known.dates:
+        return False
+    return bool(free_times(known.state_on(ticket.day.day), ticket.motif, False, now))
+
+
 def patient_ticket(db: Session, ticket: Ticket, patient: User, now: datetime) -> PatientTicketOut:
     state = load(db, ticket.day_id, now) if ticket.state not in FINAL else None
     slot = state.slots.get(ticket.id) if state else None
     waiting = slot is not None and ticket.state is TicketState.EN_ATTENTE
     exchange = _exchange(db, state, ticket) if waiting else None
-    travel = leave_at = None
+    travel = leave_at = position = None
     if waiting and ticket.arrived_at is None:
         # Peut-être avancé : on conseille de partir pour l'heure la plus proche.
         sooner = exchange is not None and exchange.role == "AVANCER"
         target = exchange.new_estimate_at if sooner else slot.estimated_at
-        travel, leave_at = _travel(db, ticket, patient, target, now)
+        travel, leave_at, position = _travel(db, ticket, patient, target, now)
     doctor = ticket.day.doctor
     return PatientTicketOut(
         id=ticket.id,
@@ -550,6 +607,7 @@ def patient_ticket(db: Session, ticket: Ticket, patient: User, now: datetime) ->
         motif=ticket.motif,
         urgency=ticket.urgency,
         absence_reason=ticket.absence_reason,
+        reopened=_reopened(db, ticket, now),
         day_id=ticket.day_id,
         day=ticket.day.day,
         day_open=ticket.day.opened_at is not None,
@@ -574,6 +632,7 @@ def patient_ticket(db: Session, ticket: Ticket, patient: User, now: datetime) ->
         day_note=ticket.day.note if state else None,
         leave_at=leave_at,
         travel=travel,
+        position=position,
         description=ticket.description,
         symptoms=symptoms.chosen(ticket.symptoms),
         files=ticket.files,

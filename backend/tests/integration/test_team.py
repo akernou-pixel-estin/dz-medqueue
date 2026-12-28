@@ -5,7 +5,7 @@ from datetime import timedelta
 from app.models import WeatherSnapshot
 from tests.conftest import PASSWORD, auth
 
-PERSON = {"password": "un-mot-de-passe", "first_name": "Rym", "last_name": "Saadi"}
+PERSON = {"password": "Un-mot-de-passe-1", "first_name": "Rym", "last_name": "Saadi"}
 PERSON |= {"phone": "0661234567"}
 
 
@@ -97,13 +97,13 @@ def test_password_change_closes_old_sessions(client, world):
     p = world.patients[0]
     old = client.post("/auth/login", json={"email": p.email, "password": PASSWORD}).json()
     stale = {"Authorization": auth(p)["Authorization"]}
-    bad = {"current": "faux", "new": "nouveau-mot-de-passe"}
+    bad = {"current": "faux", "new": "Nouveau-mot-de-passe-1"}
     r = client.post("/auth/me/password", json=bad, headers=bearer(old))
     assert r.json()["error"]["code"] == "WRONG_PASSWORD"
     import time
 
     time.sleep(1.1)  # les jetons sont datés à la seconde
-    good = {"current": PASSWORD, "new": "nouveau-mot-de-passe"}
+    good = {"current": PASSWORD, "new": "Nouveau-mot-de-passe-1"}
     new = client.post("/auth/me/password", json=good, headers=bearer(old)).json()
     assert client.get("/auth/me", headers=stale).status_code == 401
     assert client.get("/auth/me", headers=bearer(new)).status_code == 200

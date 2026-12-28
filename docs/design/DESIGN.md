@@ -3,7 +3,7 @@
 ## Idée directrice : suivre la ligne
 À l'hôpital, une ligne de couleur peinte au sol mène au bon service. DZ-MedQueue reprend cette idée.
 - Chaque **famille de spécialités** a sa couleur et son dessin, partout les mêmes : recherche, fiche, annuaire, espace du médecin.
-- Le patient suit **sa ligne** en bas de l'écran : un point par personne devant lui, puis lui, puis ceux qui attendent derrière. Quand quelqu'un passe, il avance d'un point.
+- Le patient suit **sa ligne** en bas de l'écran, quand il touche « Afficher la file » (une croix la referme) : un point par personne devant lui, puis lui, puis ceux qui attendent derrière. Quand quelqu'un passe, il avance d'un point.
 
 Cette ligne est l'élément marquant. Autour d'elle, tout reste simple. Aucun personnage n'est dessiné : les images sont les photos choisies par l'équipe.
 

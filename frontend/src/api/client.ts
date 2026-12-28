@@ -11,6 +11,7 @@ export type Wilaya = Schemas['WilayaOut'];
 export type Specialty = Schemas['SpecialtyOut'];
 export type Doctor = Schemas['DoctorOut'];
 export type PatientTicket = Schemas['PatientTicketOut'];
+export type Position = Schemas['PositionOut'];
 export type Notice = Schemas['NotificationOut'];
 export type Queue = Schemas['QueueOut'];
 export type Day = Schemas['DayOut'];
@@ -168,6 +169,9 @@ export const api = {
   myTickets: () => get<PatientTicket[]>('/tickets/mine'),
   myTicket: (id: number) => get<PatientTicket>(`/tickets/${id}`),
   onMyWay: (id: number) => post<PatientTicket>(`/tickets/${id}/on-my-way`),
+  sharePosition: (id: number, place: Schemas['PositionIn']) =>
+    put<PatientTicket>(`/tickets/${id}/position`, place),
+  hidePosition: (id: number) => remove<PatientTicket>(`/tickets/${id}/position`),
   cancel: (id: number) => post<PatientTicket>(`/tickets/${id}/cancel`),
   answerExchange: (id: number, accept: boolean) =>
     post<PatientTicket>(`/exchanges/${id}/answer`, { accept }),

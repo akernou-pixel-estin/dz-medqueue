@@ -207,8 +207,20 @@ function NearArt({ busy }: { busy: boolean }) {
         r="22"
         fill="var(--mint)"
         opacity="0.35"
-        className={busy ? 'origin-center animate-ping [transform-box:fill-box]' : undefined}
+        className={busy ? 'ring-out' : undefined}
       />
+      {busy && (
+        <circle
+          cx="78"
+          cy="56"
+          r="34"
+          fill="none"
+          stroke="var(--mint)"
+          strokeWidth="3"
+          className="ring-out"
+          style={{ animationDelay: '0.7s' }}
+        />
+      )}
       <circle cx="78" cy="56" r="8" fill="var(--mint)" stroke="#fff" strokeWidth="3" />
       {[
         [54, 24, '#0c7a70'],

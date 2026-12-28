@@ -74,6 +74,8 @@ const SCREENS: Screen[] = [
   { who: 'secretaire', path: '/notifications', sizes: { ...DESKS, phone: PHONE }, first: true },
   { who: 'secretaire', path: '/reglages', sizes: DESKS, looks: ['nuit'] },
   { who: 'medecin', path: '/reglages', sizes: { desk: DESK } },
+  { who: 'medecin', path: '/reglages?partie=alertes', sizes: { desk: DESK } },
+  { who: 'medecin', path: '/reglages?partie=compte', sizes: DESKS, looks: ['nuit'] },
   { who: 'medecin', path: '/profil', sizes: { desk: DESK } },
   { who: 'medecin', path: '/profil/modifier', sizes: { desk: DESK } },
   {

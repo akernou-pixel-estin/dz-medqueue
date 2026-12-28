@@ -99,16 +99,15 @@
     "hasAccount": "Déjà un compte ?",
     "email": "Email",
     "password": "Mot de passe",
-    "passwordHint": "10 caractères au moins",
     "showPassword": "Afficher le mot de passe",
     "phone": "Téléphone",
     "phoneHint": "Exemple : 0550123456",
     "commune": "Votre commune",
-    "communeHint": "Sert à vous conseiller une heure de départ.",
+    "communeHint": "Sert à estimer votre trajet et l'heure de départ.",
     "communeNone": "Je préfère ne pas répondre",
     "expired": "Votre session a expiré. Reconnectez-vous.",
     "badEmail": "Entrez un email valide.",
-    "badPassword": "Entrez 10 caractères au moins.",
+    "badPassword": "Il manque encore une règle ci-dessous.",
     "required": "Ce champ est obligatoire.",
     "badPhone": "Entrez un numéro algérien, comme 0550123456.",
     "firstName": "Prénom",
@@ -121,7 +120,30 @@
     "pinHelp": "Cliquez sur la carte, ou déplacez le repère. Les patients s'en servent pour venir.",
     "birth": "Date de naissance",
     "birthHint": "Votre âge aide le cabinet à évaluer la gravité.",
-    "badBirth": "Entrez une date de naissance valide."
+    "badBirth": "Entrez une date de naissance valide.",
+    "again": "Confirmez le mot de passe",
+    "same": "Les deux mots de passe sont identiques.",
+    "notSame": "Les deux mots de passe sont différents.",
+    "guessable": "Évitez votre nom, les mots courants et les suites comme 123.",
+    "communeMissing": "Choisissez votre commune, ou cochez la case ci-dessous.",
+    "placesFailed": "La liste des wilayas n'a pas pu être chargée.",
+    "strength": {
+      "empty": "Force du mot de passe",
+      "weak": "Facile à deviner",
+      "fair": "Moyen",
+      "good": "Solide",
+      "great": "Très solide"
+    },
+    "rule": {
+      "length": "10 caractères",
+      "upper": "Une majuscule",
+      "lower": "Une minuscule",
+      "digit": "Un chiffre",
+      "symbol": "Un signe : ! ou #",
+      "done": "fait",
+      "missing": "à ajouter"
+    },
+    "unsaid": "Non précisé"
   },
   "motif": {
     "CONTROLE": "Contrôle",
@@ -288,7 +310,10 @@
     "clashText": "Ces deux passages sont trop proches : vous risquez d'en manquer un.",
     "clashChange": "Changer l'heure",
     "clashKeep": "Garder les deux",
-    "onlyTaken": "Vous avez déjà votre ticket, et ce médecin n'a pas d'autre jour libre pour l'instant. Un nouveau jour s'ouvre chaque jour."
+    "onlyTaken": "Vous avez déjà votre ticket, et ce médecin n'a pas d'autre jour libre pour l'instant. Un nouveau jour s'ouvre chaque jour.",
+    "reopenedTitle": "Ce jour est rouvert",
+    "reopenedHelp": "Votre ancienne heure n'est plus gardée. Reprenez-en une.",
+    "retake": "Reprendre une heure"
   },
   "notice": {
     "TICKET_CREE": "Ticket {{number}} confirmé. Passage vers {{new}}.",
@@ -326,7 +351,8 @@
     "OUVERTURE_DEMANDE": "{{name}} propose d'ouvrir le {{date}}, de {{opens}} à {{closes}}.",
     "OUVERTURE_ACCEPTEE": "{{name}} accepte d'ouvrir le {{date}}, de {{opens}} à {{closes}}. Les patients peuvent choisir une heure.",
     "OUVERTURE_REFUSEE": "{{name}} garde le {{date}} fermé.",
-    "CABINET_ANNULE_JOUR": "{{number}} {{name}} ne vient plus : {{at}} est libre."
+    "CABINET_ANNULE_JOUR": "{{number}} {{name}} ne vient plus : {{at}} est libre.",
+    "JOURNEE_ROUVERTE": "Le cabinet reçoit finalement le {{date}}. Vous pouvez reprendre une heure."
   },
   "staff": {
     "nav": {
@@ -445,7 +471,9 @@
       "ATTENTE": "Son heure a reculé de {{value}} min",
       "EN_ROUTE": "A dit qu'il est en route",
       "PAS_PARTI": "Devrait être parti depuis {{value}} min",
-      "ARRIVE": "Il est déjà au cabinet : aucun risque."
+      "ARRIVE": "Il est déjà au cabinet : aucun risque.",
+      "TROP_LOIN": "Trop loin : arriverait {{value}} min après son heure",
+      "TOUT_PRES": "Tout près : à {{value}} km du cabinet"
     },
     "noReason": "Première visite : aucun historique.",
     "noWeather": "Météo indisponible",
@@ -651,7 +679,9 @@
     "change": "Changer",
     "passwordSaved": "Mot de passe changé. Vos autres appareils sont déconnectés.",
     "toProfile": "Voir mon profil",
-    "soundDesk": "Quand un patient arrive, part de chez lui, ou quand on vous demande une réponse."
+    "soundDesk": "Quand un patient arrive, part de chez lui, ou quand on vous demande une réponse.",
+    "passwordHelp": "Changez-le si quelqu'un d'autre le connaît.",
+    "identity": "Nom"
   },
   "desk": {
     "today": "La journée",
@@ -785,7 +815,8 @@
       "EAU": "Pas d'eau",
       "INTERNET": "Pas d'internet",
       "APPAREIL": "Appareil en panne"
-    }
+    },
+    "late": "Les heures prévues aujourd'hui sont passées. Vous pouvez ouvrir à partir de maintenant."
   },
   "team": {
     "nav": "Mes médecins",
@@ -963,7 +994,9 @@
     "behind_one": "{{count}} après vous",
     "behind_other": "{{count}} après vous",
     "behind_zero": "Personne après vous",
-    "first": "Vous êtes le prochain"
+    "first": "Vous êtes le prochain",
+    "show": "Afficher la file",
+    "hide": "Masquer la file"
   },
   "phone": {
     "cabinet": "Cabinet",
@@ -1008,7 +1041,8 @@
     "OUVERTURE_DEMANDE": "Ouvrir un jour de repos ?",
     "OUVERTURE_ACCEPTEE": "Jour ouvert",
     "OUVERTURE_REFUSEE": "Jour gardé fermé",
-    "CABINET_ANNULE_JOUR": "Une heure se libère"
+    "CABINET_ANNULE_JOUR": "Une heure se libère",
+    "JOURNEE_ROUVERTE": "Journée rouverte"
   },
   "inbox": {
     "today": "Aujourd'hui",
@@ -1076,7 +1110,11 @@
     "phoneHelp": "Au téléphone ou au guichet : choisissez le jour et l'heure avec lui.",
     "nothing": "Plus aucune heure libre cette semaine pour ce motif.",
     "planned": "Heure prévue",
-    "taken": "Votre ticket"
+    "taken": "Votre ticket",
+    "open": "Ouvert",
+    "near": "Je suis déjà près du cabinet",
+    "far": "Le cabinet reçoit aujourd'hui, mais il faut environ {{time}} pour venir de votre commune : les dernières heures seraient passées.",
+    "farUnknown": "Le cabinet reçoit aujourd'hui, mais les heures libres sont très proches."
   },
   "week": {
     "nav": "Semaine",
@@ -1140,7 +1178,12 @@
     "alreadyToday_one": "{{count}} patient a déjà une heure aujourd'hui",
     "alreadyToday_other": "{{count}} patients ont déjà une heure aujourd'hui",
     "pauseAt": "Pause à",
-    "toQueue": "Voir la file"
+    "toQueue": "Voir la file",
+    "over": "Terminé",
+    "openAnyway": "Ouvrir quand même",
+    "moved": "Les horaires viennent d'être changés sur un autre écran. Regardez-les avant d'enregistrer les vôtres.",
+    "seeNew": "Voir les nouveaux horaires",
+    "unsaved": "Pas encore enregistré : {{days}}"
   },
   "verify": {
     "button": "Vérifier son ticket",
@@ -1160,5 +1203,31 @@
       "CARTE": "Vérifié par carte d'identité à {{time}}",
       "ACCUEIL": "Enregistré à l'accueil à {{time}}"
     }
+  },
+  "gps": {
+    "title": "Partager votre position ?",
+    "share": "Partager ma position",
+    "later": "Pas maintenant",
+    "back": "Voir mon ticket",
+    "why": "Votre heure de départ suit l'endroit où vous êtes vraiment.",
+    "who": "Le cabinet voit seulement votre distance et votre temps de trajet, jamais l'adresse.",
+    "erased": "Tout est effacé à votre arrivée. Vous pouvez arrêter dans les réglages.",
+    "busy": "Recherche de votre position",
+    "busyHelp": "Votre téléphone peut vous demander l'autorisation : acceptez.",
+    "found": "Position trouvée",
+    "failed": "Position introuvable",
+    "denied": "La localisation est bloquée. Autorisez-la pour ce site dans votre navigateur, puis réessayez.",
+    "lost": "Votre téléphone ne trouve pas sa position. Activez le GPS, puis réessayez.",
+    "vague": "La position est trop imprécise sur cet appareil. Essayez sur votre téléphone.",
+    "close": "Tout près du cabinet",
+    "at": "position de {{time}}",
+    "short": "à {{time}}",
+    "tooFar": "Avec ce trajet, vous risquez d'arriver après votre tour. Partez maintenant ou appelez le cabinet.",
+    "stripHelp": "Pour savoir quand partir. Le cabinet voit votre temps de trajet.",
+    "setting": "Position",
+    "settingHelp": "Le jour de votre passage, tant que l'application est ouverte.",
+    "staffTitle": "Sur la route",
+    "staffHelp": "Partagé par son téléphone. Ne change pas l'ordre de la file.",
+    "away": "À {{time}} du cabinet"
   }
 }

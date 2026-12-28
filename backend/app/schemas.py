@@ -60,7 +60,17 @@ def _real_birth(v: date | None) -> date | None:
 
 BirthDate = Annotated[date, AfterValidator(_real_birth)]
 Symptoms = Annotated[list[SymptomCode], Field(max_length=10)]
-Password = Annotated[str, Field(min_length=10, max_length=128)]
+
+
+def _strong(v: str) -> str:
+    """Même règle que sous le champ, à l'écran. Les comptes d'avant gardent leur mot de passe."""
+    kinds = (str.isupper, str.islower, str.isdigit, lambda c: not c.isalnum() and not c.isspace())
+    if not all(any(kind(c) for c in v) for kind in kinds):
+        raise ValueError("Il faut une majuscule, une minuscule, un chiffre et un signe")
+    return v
+
+
+Password = Annotated[str, Field(min_length=10, max_length=128), AfterValidator(_strong)]
 
 
 class In(BaseModel):
@@ -275,6 +285,9 @@ class AgendaDay(BaseModel):
     day: date
     status: DayStatus
     times: list[datetime] = Field(description="Heures libres, assez longues pour ce motif")
+    near_times: list[datetime] = Field(
+        description="Heures libres avant l'arrivée estimée du patient : s'il est déjà tout près"
+    )
     taken: bool = Field(False, description="Ce patient a déjà un ticket ce jour-là")
 
 
@@ -321,6 +334,21 @@ class TravelOut(BaseModel):
     approximate: bool
 
 
+class PositionIn(In):
+    """Sert à calculer une distance, puis disparaît : les coordonnées ne sont pas enregistrées."""
+
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class PositionOut(BaseModel):
+    """Position partagée par le patient, de moins de 10 minutes."""
+
+    km: float = Field(description="Distance estimée jusqu'au cabinet")
+    minutes: int = Field(description="Trajet estimé, conditions du jour comprises")
+    at: datetime
+
+
 class FileOut(Out):
     id: int
     name: str
@@ -350,6 +378,7 @@ class PatientTicketOut(BaseModel):
     motif: Motif
     urgency: UrgencyStatus
     absence_reason: AbsenceReason | None
+    reopened: bool = Field(description="Fermée puis rouverte : on peut y reprendre une heure")
     day_id: int
     day: date
     day_open: bool = Field(description="La secrétaire a ouvert la journée")
@@ -374,6 +403,7 @@ class PatientTicketOut(BaseModel):
     day_note: str | None
     leave_at: datetime | None = Field(description="null si la commune est inconnue")
     travel: TravelOut | None
+    position: PositionOut | None = Field(description="null sans partage, ou trop ancienne")
     description: str | None
     symptoms: list[SymptomOut]
     files: list[FileOut]
@@ -634,6 +664,7 @@ class StaffTicketOut(BaseModel):
     estimated_at: datetime | None
     initial_estimate_at: datetime
     previous_ticket_id: int | None
+    position: PositionOut | None = Field(description="Partagée par le patient, sinon null")
     risk: RiskOut | None = Field(description="null si désactivé, sans compte, ou ticket terminé")
 
 

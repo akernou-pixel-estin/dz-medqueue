@@ -23,13 +23,16 @@ export async function as(
   await fakeTiles(context);
   const page = await context.newPage();
   const tokens = JSON.parse(process.env.E2E_TOKENS!) as Record<string, string>;
+  // La question sur la position a son propre test : ailleurs, elle est déjà passée.
+  const [, claims] = tokens[name]!.split('.');
+  const asked = Number(JSON.parse(Buffer.from(claims!, 'base64url').toString()).sub);
   await page.addInitScript(
     ([token, l, p]) => {
       localStorage.setItem('medqueue.token', token!);
       localStorage.setItem('medqueue.lang', l!);
       localStorage.setItem('medqueue.prefs', p!);
     },
-    [tokens[name], lang, JSON.stringify(prefs)],
+    [tokens[name], lang, JSON.stringify({ asked, ...prefs })],
   );
   return page;
 }
@@ -74,3 +77,9 @@ export async function allowToday(
   const week = await call<Answer>('desk', 'POST', `/staff/doctors/${doctorId}/openings`, body);
   await call('doctor', 'PUT', `/staff/openings/${week.days[0]!.request!.id}`, { accept: true });
 }
+
+/** Un compte neuf reçoit la question sur sa position : on répond « Pas maintenant ». */
+export const laterForGps = (page: Page) =>
+  page.addLocatorHandler(page.getByRole('dialog', { name: 'Partager votre position ?' }), () =>
+    page.getByRole('button', { name: 'Pas maintenant' }).click(),
+  );

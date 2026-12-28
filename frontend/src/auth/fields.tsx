@@ -5,19 +5,20 @@ import { useTranslation } from 'react-i18next';
 import { api, type Commune, type Specialty, type Wilaya } from '../api/client';
 import { placeName, specialtyName } from '../i18n';
 import { plain } from '../lib/text';
-import { Check, cx, Field, Input, Select } from '../ui';
+import { useErrorText } from '../lib/useAction';
+import { Button, Check, cx, Field, Input, Message, Select } from '../ui';
 import { FAMILIES, FamilyIcon } from '../ui/tones';
+import { checkPair, NewPassword, type PasswordPair } from './NewPassword';
 
 export const PHONE = /^(0|\+213)[2-7][0-9]{7,8}$/;
 export const EMAIL = /^\S+@\S+\.\S+$/;
 export const cleanPhone = (text: string) => text.replace(/[\s.-]/g, '');
 
-export interface Person {
+export interface Person extends PasswordPair {
   first_name: string;
   last_name: string;
   phone: string;
   email: string;
-  password: string;
 }
 /** L'âge sert à la gravité et au risque : la date de naissance est demandée au patient. */
 const today = () => new Date().toISOString().slice(0, 10);
@@ -46,7 +47,14 @@ export function BirthField(props: {
     </Field>
   );
 }
-export const NOBODY: Person = { first_name: '', last_name: '', phone: '', email: '', password: '' };
+export const NOBODY: Person = {
+  first_name: '',
+  last_name: '',
+  phone: '',
+  email: '',
+  password: '',
+  again: '',
+};
 
 /** Clés de traduction des erreurs, par champ. Vide : tout est bon. */
 export function checkPerson(p: Person) {
@@ -55,11 +63,11 @@ export function checkPerson(p: Person) {
   if (!p.last_name.trim()) found.last_name = 'auth.required';
   if (!PHONE.test(cleanPhone(p.phone))) found.phone = 'auth.badPhone';
   if (!EMAIL.test(p.email.trim())) found.email = 'auth.badEmail';
-  if (p.password.length < 10) found.password = 'auth.badPassword';
-  return found;
+  return { ...found, ...checkPair(p) };
 }
-export const cleanPerson = (p: Person): Person => ({
-  ...p,
+/** Ce qui part au serveur : la confirmation reste ici. */
+export const cleanPerson = (p: Person) => ({
+  password: p.password,
   first_name: p.first_name.trim(),
   last_name: p.last_name.trim(),
   email: p.email.trim(),
@@ -70,30 +78,30 @@ export function PasswordField(props: {
   value: string;
   onChange: (value: string) => void;
   label?: string;
-  isNew?: boolean;
   error?: string | null;
+  /** Réglé par un autre champ : pas de case ici. */
+  shown?: boolean;
 }) {
   const { t } = useTranslation();
-  const [visible, setVisible] = useState(false);
+  const [mine, setMine] = useState(false);
+  const visible = props.shown ?? mine;
   return (
     <div>
-      <Field
-        label={props.label ?? t('auth.password')}
-        hint={props.isNew ? t('auth.passwordHint') : undefined}
-        error={props.error}
-      >
+      <Field label={props.label ?? t('auth.password')} error={props.error}>
         {(p) => (
           <Input
             {...p}
             type={visible ? 'text' : 'password'}
             dir="ltr"
-            autoComplete={props.isNew ? 'new-password' : 'current-password'}
+            autoComplete="current-password"
             value={props.value}
             onChange={(e) => props.onChange(e.target.value)}
           />
         )}
       </Field>
-      <Check label={t('auth.showPassword')} checked={visible} onChange={setVisible} />
+      {props.shown === undefined && (
+        <Check label={t('auth.showPassword')} checked={mine} onChange={setMine} />
+      )}
     </div>
   );
 }
@@ -108,7 +116,7 @@ export function PersonFields(props: {
   const { t } = useTranslation();
   const { value, errors, onChange } = props;
   const field = (
-    name: Exclude<keyof Person, 'password'>,
+    name: Exclude<keyof Person, keyof PasswordPair>,
     label: string,
     autoComplete: string,
     hint?: string,
@@ -135,42 +143,51 @@ export function PersonFields(props: {
       </div>
       {field('phone', 'auth.phone', 'tel', props.phoneHint ?? 'auth.phoneHint')}
       {field('email', 'auth.email', 'username')}
-      <PasswordField
-        isNew
-        value={value.password}
-        onChange={(password) => onChange({ ...value, password })}
-        error={errors.password && t(errors.password)}
+      <NewPassword
+        value={value}
+        onChange={(pair) => onChange({ ...value, ...pair })}
+        errors={errors}
+        personal={[value.first_name, value.last_name, value.email]}
       />
     </div>
   );
 }
 
-/** La wilaya d'abord, puis seulement ses communes. */
+/**
+ * La wilaya d'abord, puis seulement ses communes. Si elle est facultative, « Je préfère ne pas
+ * répondre » est un choix à part, qui grise les deux listes.
+ */
 export function PlaceField(props: {
   value: Commune | null;
-  onChange: (commune: Commune | null) => void;
+  /** `started` : une wilaya est choisie, mais pas encore sa commune. */
+  onChange: (commune: Commune | null, started: boolean) => void;
   required?: boolean;
   hint?: string;
   error?: string | null;
 }) {
   const { t } = useTranslation();
+  const text = useErrorText();
   const { value, onChange } = props;
   const [wilayas, setWilayas] = useState<Wilaya[]>([]);
   const [wilaya, setWilaya] = useState(value?.wilaya_code ?? 0);
   const [communes, setCommunes] = useState<Commune[]>([]);
+  const [secret, setSecret] = useState(false);
+  const [failed, setFailed] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    api.wilayas().then(setWilayas, () => {});
-  }, []);
-  useEffect(() => {
-    if (!wilaya) return;
     let stale = false;
-    api.communes(wilaya).then(
-      (found) => !stale && setCommunes(found),
-      () => {},
-    );
+    const lists = [
+      wilayas.length === 0 && api.wilayas().then((found) => !stale && setWilayas(found)),
+      wilaya > 0 && api.communes(wilaya).then((found) => !stale && setCommunes(found)),
+    ];
+    Promise.all(lists).catch((e: unknown) => !stale && setFailed(e));
     return () => void (stale = true);
-  }, [wilaya]);
+  }, [wilaya, wilayas.length, attempt]);
   const shown = communes.filter((c) => c.wilaya_code === wilaya);
+  const choose = (code: number) => {
+    setWilaya(code);
+    onChange(null, code > 0);
+  };
   return (
     <div className="@container">
       <div className="grid gap-4 @lg:grid-cols-2">
@@ -178,13 +195,11 @@ export function PlaceField(props: {
           {(p) => (
             <Select
               {...p}
+              disabled={secret}
               value={wilaya}
-              onChange={(e) => {
-                setWilaya(Number(e.target.value));
-                onChange(null);
-              }}
+              onChange={(e) => choose(Number(e.target.value))}
             >
-              <option value={0}>{t(props.required ? 'auth.choose' : 'auth.communeNone')}</option>
+              <option value={0}>{t(secret ? 'auth.unsaid' : 'auth.choose')}</option>
               {wilayas.map((w) => (
                 <option key={w.code} value={w.code}>
                   {`${String(w.code).padStart(2, '0')} ${placeName(w)}`}
@@ -197,11 +212,16 @@ export function PlaceField(props: {
           {(p) => (
             <Select
               {...p}
-              disabled={!wilaya}
+              disabled={!wilaya || secret}
               value={value?.id ?? ''}
-              onChange={(e) => onChange(shown.find((c) => c.id === Number(e.target.value)) ?? null)}
+              onChange={(e) => {
+                const found = shown.find((c) => c.id === Number(e.target.value)) ?? null;
+                onChange(found, !found);
+              }}
             >
-              <option value="">{t(wilaya ? 'auth.choose' : 'auth.wilayaFirst')}</option>
+              <option value="">
+                {t(secret ? 'auth.unsaid' : wilaya ? 'auth.choose' : 'auth.wilayaFirst')}
+              </option>
               {shown.map((c) => (
                 <option key={c.id} value={c.id}>
                   {placeName(c)}
@@ -211,6 +231,32 @@ export function PlaceField(props: {
           )}
         </Field>
       </div>
+      {failed !== null && !secret && (
+        <div className="mt-3 space-y-2">
+          <Message tone="error">{`${t('auth.placesFailed')} ${text(failed)}`}</Message>
+          <Button
+            look="secondary"
+            onClick={() => {
+              setFailed(null);
+              setAttempt(attempt + 1);
+            }}
+          >
+            {t('common.retry')}
+          </Button>
+        </div>
+      )}
+      {!props.required && (
+        <div className="mt-2">
+          <Check
+            label={t('auth.communeNone')}
+            checked={secret}
+            onChange={(on) => {
+              setSecret(on);
+              choose(0);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

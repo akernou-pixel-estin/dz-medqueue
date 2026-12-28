@@ -128,3 +128,11 @@ Le sujet impose ce fichier : il remplace un éventuel `DECISIONS.md`.
 - **Décision** : plusieurs tickets sont permis (5 au plus, un par jour et par médecin). Deux passages trop proches demandent une confirmation (`TICKETS_OVERLAP`, puis `overlap_ok`). `tickets.verified_at` et `verified_by` gardent le contrôle ; l'appel ne choisit que des tickets vérifiés.
 - **Sécurité** : la règle est dans le service, et dans la base (`ck_ticket_verified_first` : pas de début de consultation sans contrôle).
 - **Limites** : le contrôle par carte repose sur la secrétaire. Les 30 minutes et les 5 tickets sont des valeurs choisies par l'équipe. Les tickets d'avant la migration sont considérés vérifiés si l'arrivée était notée.
+
+## ADR-25 : le patient peut partager sa position
+- **Problème** : le risque partait de la commune du patient. Une personne encore à 30 minutes, cinq minutes avant son tour, ressemblait à une personne devant la porte.
+- **Options** : suivre le téléphone en continu ; demander « où êtes-vous ? » ; envoyer la position de temps en temps, avec accord.
+- **Décision** : la troisième. Le navigateur envoie la position toutes les 45 secondes, le jour du passage et tant que la page est ouverte. Le serveur calcule la distance, garde seulement `gps_km` et `gps_at`, et oublie les coordonnées. Au-delà de 10 minutes, l'information est ignorée.
+- **Effet** : `TROP_LOIN` augmente le risque selon les minutes qui manquent, `TOUT_PRES` le baisse. Refuser ne coûte aucun point. L'ordre de la file ne change pas, et l'arrivée reste notée à l'accueil.
+- **Vie privée** : fermé au départ, accord demandé, arrêt dans les réglages. Le service de trajet ne reçoit jamais cette position : le temps est estimé sur le serveur.
+- **Limites** : un site web ne peut pas suivre un téléphone verrouillé. Le trajet est estimé (détour de 35 %, 40 km/h), et une position peut être truquée. Les poids sont des hypothèses.

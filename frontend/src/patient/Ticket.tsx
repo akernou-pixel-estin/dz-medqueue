@@ -1,4 +1,4 @@
-import { PlusIcon, QrCodeIcon } from '@phosphor-icons/react';
+import { PlusIcon, QrCodeIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,9 @@ import { api, type PatientTicket } from '../api/client';
 import { symptomName } from '../i18n';
 import { shrink } from '../lib/image';
 import { clock, dayWord, longDate, minutesBetween, noon, roughClock } from '../lib/time';
+import { canLocate, isExpected } from '../lib/livePosition';
+import { usePrefs } from '../lib/prefs';
+import { useSession } from '../auth/session';
 import { useAction, useErrorText } from '../lib/useAction';
 import { usePoll } from '../lib/usePoll';
 import { BackButton, Button, cx, Dialog, Loading, LoadError, Message } from '../ui';
@@ -15,12 +18,13 @@ import { PhoneLink } from '../ui/PhoneLink';
 import { stateTone } from '../ui/tones';
 import { ChooseDoctor } from './ChooseDoctor';
 import { FileList } from './Files';
+import { AskPosition, MyRoad, ShareStrip } from './SharePosition';
 
 const OPEN = ['EN_ATTENTE', 'APPELE', 'EN_CONSULTATION'];
 export const isOpen = (t: PatientTicket) => OPEN.includes(t.state);
 const passes = (x: PatientTicket) => Date.parse(x.estimated_at ?? x.planned_at);
 /** Le ticket à suivre d'abord : un appel, puis le passage le plus proche. */
-export const soonest = (open: PatientTicket[]) =>
+const soonest = (open: PatientTicket[]) =>
   open.find((x) => x.state !== 'EN_ATTENTE') ?? [...open].sort((a, b) => passes(a) - passes(b))[0];
 
 /** Tous les tickets en cours, le plus proche en premier. Toucher un ticket l'ouvre dessous. */
@@ -133,6 +137,30 @@ function headline(ticket: PatientTicket) {
     : { label: 'patient.leaveAt', time: clock(leave_at), pass: roughClock(estimated_at) };
 }
 
+/** Combien de personnes avant vous. La file complète s'ouvre en bas, seulement sur demande. */
+function MyPlace({ ticket }: { ticket: PatientTicket }) {
+  const { t } = useTranslation();
+  const { queue, set } = usePrefs();
+  const shown = queue === ticket.id;
+  const ahead = ticket.people_ahead;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pb-5">
+      <p className="text-lg font-medium text-mint">
+        {ahead ? `${ahead} ${t('dock.ahead', { count: ahead })}` : t('dock.first')}
+      </p>
+      <Button
+        look="glass"
+        size="compact"
+        icon={UsersThreeIcon}
+        aria-expanded={shown}
+        onClick={() => set({ queue: shown ? null : ticket.id })}
+      >
+        {t(shown ? 'dock.hide' : 'dock.show')}
+      </Button>
+    </div>
+  );
+}
+
 function TicketSheet(props: {
   ticket: PatientTicket;
   onQr: () => void;
@@ -147,13 +175,13 @@ function TicketSheet(props: {
     {
       NON_PRESENTE: 'patient.absentHelp',
       ANNULE_PAR_PATIENT: 'patient.cancelledHelp',
-      JOURNEE_CLOTUREE: 'patient.closedHelp',
+      JOURNEE_CLOTUREE: ticket.reopened ? 'patient.reopenedHelp' : 'patient.closedHelp',
     }[ticket.absence_reason ?? 'NON_PRESENTE'];
   const fixed = {
     APPELE: ['patient.calledTitle', 'patient.calledHelp'],
     EN_CONSULTATION: ['patient.inTitle', ''],
     TERMINE: ['patient.doneTitle', 'patient.doneHelp'],
-    ABSENT: ['patient.absentTitle', closed || ''],
+    ABSENT: [ticket.reopened ? 'patient.reopenedTitle' : 'patient.absentTitle', closed || ''],
     EN_ATTENTE: ['', ''],
   }[ticket.state];
 
@@ -217,6 +245,7 @@ function TicketSheet(props: {
           </>
         )}
       </div>
+      {waiting && ticket.day_open && <MyPlace ticket={ticket} />}
       {waiting && !ticket.on_the_way_at && !ticket.arrived_at && (
         <div className="px-5 pb-5">
           {ticket.day_open && (
@@ -230,7 +259,7 @@ function TicketSheet(props: {
               {t('patient.go')}
             </Button>
           )}
-          {ticket.travel && (
+          {ticket.travel && !ticket.position && (
             <p className="extra mt-2 text-on-night-2">
               {t('patient.travel', { minutes: ticket.travel.minutes })}
               {ticket.travel.extra_minutes > 0 &&
@@ -244,6 +273,7 @@ function TicketSheet(props: {
           )}
         </div>
       )}
+      {waiting && ticket.position && <MyRoad ticket={ticket} />}
     </section>
   );
 }
@@ -355,12 +385,22 @@ function LiveTicket({ id }: { id: number }) {
   const load = useCallback(() => api.myTicket(id), [id]);
   const { data: ticket, error: loadError, stale, refresh, replace } = usePoll(load, 5000, id);
   const { run, busy, error } = useAction();
-  const [dialog, setDialog] = useState<'qr' | 'cancel' | null>(null);
+  const [dialog, setDialog] = useState<'qr' | 'cancel' | 'gps' | null>(null);
+  const user = useSession((s) => s.user?.id);
+  const { asked, set } = usePrefs();
   const failed = (useLocation().state as { failed?: boolean } | null)?.failed;
 
   if (!ticket)
     return loadError ? <LoadError message={text(loadError)} onRetry={refresh} /> : <Loading />;
   const waiting = ticket.state === 'EN_ATTENTE';
+  const expected = isExpected(ticket);
+  // La question vient toute seule une seule fois, et jamais par-dessus une autre.
+  const first = expected && !ticket.exchange && asked !== user && canLocate();
+  if (first && dialog === null) setDialog('gps');
+  const closeGps = () => {
+    set({ asked: user ?? null });
+    setDialog(null);
+  };
 
   const cancel = async () => {
     if (await run('cancel', async () => replace(await api.cancel(id)))) setDialog(null);
@@ -375,6 +415,7 @@ function LiveTicket({ id }: { id: number }) {
         onLeave={() => void run('go', async () => replace(await api.onMyWay(id)))}
       />
       {stale && <Message tone="error">{t('network.stale')}</Message>}
+      {expected && <ShareStrip ticket={ticket} onAsk={() => setDialog('gps')} />}
       <ExchangeCard
         ticket={ticket}
         busy={busy}
@@ -459,7 +500,7 @@ function LiveTicket({ id }: { id: number }) {
             }
             className="glossy flex min-h-14 items-center justify-center rounded-button bg-brand px-4 text-lg font-medium text-on-brand"
           >
-            {t('patient.newTicket')}
+            {t(ticket.reopened ? 'patient.retake' : 'patient.newTicket')}
           </Link>
         )}
         <p className="text-center text-sm text-ink-2">
@@ -469,6 +510,7 @@ function LiveTicket({ id }: { id: number }) {
         </p>
       </div>
 
+      {dialog === 'gps' && <AskPosition ticket={ticket} onClose={closeGps} onTicket={replace} />}
       {dialog === 'qr' && (
         <Dialog title={t('patient.qrTitle')} onClose={() => setDialog(null)}>
           <div className="grid justify-items-center gap-4">

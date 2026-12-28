@@ -22,11 +22,13 @@ from app.domain.enums import (
 )
 from app.domain.severity import Severity
 from app.domain.state_machine import ACTIVE, check_transition
+from app.domain.travel import straight_km
 from app.errors import AppError, conflict, not_found
 from app.models import ConsultationDay, StaffProfile, Ticket, TicketEvent, User
 from app.repositories import queries
-from app.schemas import TicketIn
+from app.schemas import PositionIn, TicketIn
 from app.services import agenda, notify, places
+from app.services.accounts import practice_out
 from app.services.state import (
     ALGIERS,
     QueueState,
@@ -56,6 +58,11 @@ def _move(db: Session, t: Ticket, to: TicketState, actor: User, now: datetime) -
         TicketState.ABSENT: "finished_at",
     }[to]
     setattr(t, stamp, now)
+    _forget_position(t)
+
+
+def _forget_position(t: Ticket) -> None:
+    t.gps_km = t.gps_at = None
 
 
 def refresh(
@@ -227,6 +234,27 @@ def on_my_way(db: Session, ticket_id: int, patient: User, now: datetime) -> None
     db.commit()
 
 
+def share_position(
+    db: Session, ticket_id: int, patient: User, place: PositionIn, now: datetime
+) -> None:
+    """Garde la distance au cabinet, jamais les coordonnées. L'ordre de la file ne change pas."""
+    state, ticket = lock_own_ticket(db, ticket_id, patient, now)
+    if ticket.state is not TicketState.EN_ATTENTE or ticket.arrived_at:
+        raise conflict("TICKET_NOT_WAITING", "Ce ticket n'est plus en attente.")
+    if state.day.day != now.astimezone(ALGIERS).date():
+        raise conflict("DAY_NOT_OPEN", "Ce n'est pas encore le jour de votre passage.")
+    there = practice_out(ticket.day.doctor.practice)
+    km = straight_km(place.latitude, place.longitude, there.latitude, there.longitude)
+    ticket.gps_km, ticket.gps_at = round(km * 1.35, 1), now
+    db.commit()
+
+
+def hide_position(db: Session, ticket_id: int, patient: User, now: datetime) -> None:
+    _, ticket = lock_own_ticket(db, ticket_id, patient, now)
+    _forget_position(ticket)
+    db.commit()
+
+
 def cancel(db: Session, ticket_id: int, patient: User, now: datetime) -> None:
     """Prévenir avant l'appel n'est pas une absence : cela ne compte pas dans le risque."""
     state, ticket = lock_own_ticket(db, ticket_id, patient, now)
@@ -268,6 +296,7 @@ def open_day(
         refresh(db, state)
         kind = NotificationKind.CABINET_JOURNEE
         notify.desk(db, state, kind, staff, new=state.day.starts_at.isoformat())
+        agenda.tell_reopened(db, doctor.user_id, day, now)
         db.commit()
     except IntegrityError as e:
         db.rollback()
@@ -443,6 +472,7 @@ def set_arrival(
     if ticket.state is not TicketState.EN_ATTENTE:
         raise conflict("TICKET_NOT_WAITING", "Ce ticket n'est plus en attente.")
     ticket.arrived_at = (ticket.arrived_at or now) if arrived else None
+    _forget_position(ticket)
     if not arrived:
         ticket.verified_at = ticket.verified_by = None
     refresh(db, state)
@@ -489,6 +519,7 @@ def _verify(
             raise conflict("WRONG_IDENTITY", "Cette date n'est pas celle du compte du patient.")
     if ticket.verified_at is None:
         ticket.arrived_at = ticket.arrived_at or now
+        _forget_position(ticket)
         ticket.verified_at, ticket.verified_by = now, how
         refresh(db, state)
         db.commit()

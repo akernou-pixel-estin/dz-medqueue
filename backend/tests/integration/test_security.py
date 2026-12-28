@@ -10,7 +10,7 @@ from tests.conftest import PASSWORD, auth
 def test_register_login_and_me(client, world):
     body = {
         "email": "Nouveau@Test.dz",
-        "password": "un-mot-de-passe",
+        "password": "Un-mot-de-passe-1",
         "first_name": "Nouveau",
         "last_name": "Patient",
         "phone": "0661234567",
@@ -28,7 +28,7 @@ def test_register_login_and_me(client, world):
 def test_nobody_can_register_as_staff(client, world):
     body = {
         "email": "x@test.dz",
-        "password": "un-mot-de-passe",
+        "password": "Un-mot-de-passe-1",
         "first_name": "X",
         "last_name": "Y",
         "phone": "0661234567",
@@ -127,7 +127,7 @@ def test_errors_have_one_shape(client, world):
 
 def test_one_address_cannot_try_many_accounts(client, world):
     codes = [
-        client.post("/auth/login", json={"email": f"x{i}@test.dz", "password": "x" * 12})
+        client.post("/auth/login", json={"email": f"x{i}@test.dz", "password": "Un-mot-de-passe-1"})
         for i in range(31)
     ]
     assert [r.status_code for r in codes[-2:]] == [401, 429]
@@ -136,7 +136,7 @@ def test_one_address_cannot_try_many_accounts(client, world):
 def test_registration_is_limited(client, world):
     body = {
         "email": "a@test.dz",
-        "password": "x" * 12,
+        "password": "Un-mot-de-passe-1",
         "first_name": "Ali",
         "last_name": "B",
         "phone": "0550000000",

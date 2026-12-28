@@ -99,7 +99,7 @@ export function SeverityScore({ ticket, severity }: { ticket: StaffTicket; sever
 function advice(risk: Risk) {
   if (risk.level !== 'ELEVE' && risk.level !== 'A_SURVEILLER') return null;
   const codes = new Set(risk.reasons.map((r) => r.code));
-  if (codes.has('PAS_PARTI')) return 'LATE';
+  if (codes.has('PAS_PARTI') || codes.has('TROP_LOIN')) return 'LATE';
   if (codes.has('METEO_A_PIED') || codes.has('METEO_AGE')) return 'RIDE';
   if (codes.has('GREVE') || codes.has('PERTURBES') || codes.has('COUPEES')) return 'ROAD';
   return 'CONFIRM';
