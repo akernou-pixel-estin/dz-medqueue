@@ -1,7 +1,7 @@
 # Mise en ligne de DZ-MedQueue
 
 Base chez **Neon**, API chez **Render**, frontend chez **Vercel**. Offres gratuites.
-Aucune de ces étapes n'a encore été exécutée : ce guide est à suivre puis à corriger si un écran a changé.
+Mise en ligne faite le 28 décembre 2026 sur Neon, Render et Vercel. Reste à vérifier : le réglage `TRUSTED_PROXY_HOPS`.
 Les comptes, les mots de passe et les secrets sont saisis par vous, jamais écrits dans le dépôt.
 
 ## 0. Avant de commencer

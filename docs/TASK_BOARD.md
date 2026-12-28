@@ -19,5 +19,5 @@ Statuts : à faire, en cours, en revue, bloqué, terminé.
 | 5i | Réglages par rubriques, semaine à jour sur les deux écrans, ouverture après les heures prévues | 5h | terminé |
 | 5j | Jour rouvert : patient prévenu, trajet trop long distingué de « complet » | 5i | terminé |
 | 6 | Dépôt GitHub, Kanban, pull requests relues | l'équipe | en cours : dépôt créé ; Kanban et pull requests à faire |
-| 7 | Comptes Neon, Render, Vercel et mise en ligne | 6 | à faire |
+| 7 | Comptes Neon, Render, Vercel et mise en ligne | 6 | terminé |
 | 8 | Remplir les bilans de sprint avec le vrai déroulé | l'équipe | à faire |

@@ -9,7 +9,7 @@ Projet de génie logiciel, ESTIN Béjaïa, 1CS5, 2025/2026.
 | | |
 |---|---|
 | Site en ligne | https://dz-medqueue-estin-gilt.vercel.app |
-| API et documentation | *à compléter* (`/docs`) |
+| API et documentation | https://dz-medqueue-api.onrender.com/docs |
 | Kanban | *à compléter* |
 
 ## Équipe
